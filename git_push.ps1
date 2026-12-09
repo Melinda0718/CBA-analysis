@@ -43,9 +43,20 @@ function Invoke-Git {
     $lines = @()
     foreach ($x in @($raw)) {
         if ($null -eq $x) { continue }
-        if ($x -is [System.Management.Automation.ErrorRecord]) { $lines += $x.ToString() }
+        if ($x -is [System.Management.Automation.ErrorRecord]) {
+            $s = ''
+            if ($x.Exception) { $s = [string]$x.Exception.Message }
+            if ([string]::IsNullOrWhiteSpace($s)) { $s = [string]$x }
+            $lines += $s
+        }
+        elseif ($x -is [System.Exception]) { $lines += [string]$x.Message }
         else { $lines += [string]$x }
     }
+    # PowerShell 5.1 会把 git 的 stderr 额外包一层错误对象，顺带塞进
+    # "CategoryInfo :" "+ FullyQualifiedErrorId :" "At C:\... char:" 这类装饰行。
+    # 对使用者来说是噪音，统一滤掉，只留 git 自己说的话。
+    $noise = '^(\s*\+|\s*At [A-Za-z]:|\s*CategoryInfo|\s*FullyQualifiedErrorId|\s*System\.Management\.Automation|\s*$|\s*\* )'
+    $lines = @($lines | Where-Object { $_ -notmatch $noise })
     [pscustomobject]@{ Code = $code; Out = $lines }
 }
 
