@@ -1,0 +1,8 @@
+{
+  "tau_rhat": 1.0001308884575628,
+  "tau_ess": 1347.6440189075493,
+  "tau_sd_mean": 0.7041400153686064,
+  "max_abs_zeta_shift_vs_centered": 0.018508233002863528,
+  "mean_abs_zeta_shift_vs_centered": 0.006915022129461418,
+  "n_zeta": 20
+}

@@ -1,0 +1,12 @@
+{
+  "saved_at": "2026-10-28 10:25:44",
+  "rows": 802,
+  "games": 401,
+  "model": "margin ~ team FE + opponent FE + home + S_own + shares",
+  "closure": "10 shares closed to 100pp",
+  "reference": "Putbacks",
+  "se": "cluster-robust by game_id",
+  "cv": "GroupKFold(5) by game_id",
+  "mechanism": "own/opponent 29 interactions; ridge α by inner grouped CV",
+  "mirror": "eta = -delta under two-sided FE"
+}

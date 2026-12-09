@@ -1,0 +1,4 @@
+﻿Pair,wins_Balanced,wins_No-Handoff,games,share_first,p_exact,wins_No-Post-Up,p_holm,significant_0.05
+Balanced vs No-Handoff,21.0,42.0,63,0.3333333333333333,0.011141407415305074,,0.03342422224591522,yes
+Balanced vs No-Post-Up,34.0,,63,0.5396825396825397,0.6146550157654618,29.0,1.0,no
+No-Handoff vs No-Post-Up,,3.0,5,0.6,1.0,2.0,1.0,no

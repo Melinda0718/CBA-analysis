@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBA 战术面板 · 广东东阳光 vs 辽宁本钢</title>
+
+<style>
+  :root{
+    --bg:#0a0f17; --panel:#111a26; --panel2:#0e1722; --line:#22303f;
+    --ink:#e9f0fa; --muted:#8fa3bd; --dim:#63788f;
+    --teal:#3ddc97; --red:#ff6b7d; --gold:#ffc857; --blue:#5aa9ff; --accent:#ff8a4c;
+  }
+  .stApp{background:var(--bg);}
+  .block-container{padding-top:1rem;padding-bottom:2rem;padding-left:1.2rem;padding-right:1.2rem;max-width:1400px;}
+  .tp, .tp *{box-sizing:border-box;}
+  .tp{color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+      max-width:1240px;margin:0 auto;}
+  .tp a{color:var(--blue);}
+
+  .tp-hero{border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,#101a26,#0b1219);padding:16px 20px 14px;}
+  .tp-hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px solid var(--line);}
+  .tp-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tp-mark{width:6px;height:20px;border-radius:2px;background:var(--accent);}
+  .tp-hero h1{margin:0;font-size:28px;letter-spacing:.6px;}
+  .tp-season{color:var(--muted);font-size:12.5px;letter-spacing:.3px;}
+  .tp-hero-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tp-tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #33465c;color:#b9cbe4;}
+  .tp-snap{font-size:10.5px;color:var(--dim);}
+
+  .tp-hero-vs{display:grid;grid-template-columns:1fr 52px 1fr;grid-template-rows:auto auto;
+    gap:5px 10px;align-items:center;margin-top:14px;}
+  .tp-hname{grid-column:1;grid-row:1;font-size:24px;font-weight:700;letter-spacing:.4px;}
+  .tp-hname.r{grid-column:3;grid-row:1;text-align:right;}
+  .tp-hstyle{grid-column:1;grid-row:2;justify-self:start;font-size:12.5px;padding:3px 10px;border-radius:999px;
+    border:1px solid #33465c;color:var(--muted);}
+  .tp-hstyle.r{grid-column:3;grid-row:2;justify-self:end;}
+  .tp-hmid{grid-column:2;grid-row:1/span 2;text-align:center;color:var(--dim);font-size:12px;letter-spacing:1px;}
+
+  .tp-sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:24px 0 10px;}
+  .tp-sec h2{font-size:23px;margin:0;letter-spacing:.6px;}
+  .tp-sec .hint{color:var(--dim);font-size:11.5px;}
+
+  .tp-chart{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;}
+  .tp-chart h3{margin:0 0 3px;font-size:17px;font-weight:700;letter-spacing:.2px;}
+  .tp-chart .ch{color:var(--dim);font-size:11.5px;margin-bottom:8px;line-height:1.6;}
+  .tp-chart svg, .tp-court svg{display:block;width:100%;height:auto;}
+  .tp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .tp-2b{display:grid;grid-template-columns:1.05fr .95fr;gap:10px;}
+  .tp-stack{display:grid;gap:10px;}
+
+  .tp-courts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tp-court{border:1px solid var(--line);border-radius:10px;padding:8px 8px 2px;background:#0b1420;}
+  .tp-court.on{border-color:var(--gold);}
+  .tp-court-t{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#c3d2e6;margin-bottom:2px;}
+  .tp-court-t span{color:var(--muted);font-size:10.5px;}
+  .tp-zone-legend{color:var(--dim);font-size:9.5px;margin-top:6px;line-height:1.6;}
+
+  .tp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .tp-card{position:relative;display:flex;flex-direction:column;color:var(--ink);border:1px solid var(--line);
+    border-radius:14px;background:linear-gradient(180deg,#111a26,#0d151f);
+    padding:17px 20px 16px 24px;overflow:hidden;}
+  .tp-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dim);}
+  .tp-card.up:before{background:var(--teal);}
+  .tp-card.down:before{background:var(--red);}
+  .tp-card.zone:before{background:var(--gold);}
+  .tp-card.match:before{background:var(--blue);}
+  .tp-card .top{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .tp-num{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--dim);}
+  .tp-kind{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #33465c;color:#b9cbe4;}
+  .tp-kind.up{border-color:#21543f;background:#0f2a20;color:#8ee8bd;}
+  .tp-kind.down{border-color:#5a2431;background:#2a1219;color:#ffb0ba;}
+  .tp-kind.zone{border-color:#5a4a20;background:#2a2410;color:#ffd98a;}
+  .tp-kind.match{border-color:#27415f;background:#0f1c2b;color:#a8cdff;}
+  .tp-conf{font-size:11px;margin-left:auto;color:var(--muted);}
+  .tp-conf.high{color:var(--teal);}
+  .tp-conf.mid{color:var(--gold);}
+  .tp-conf.low{color:var(--red);}
+  .tp-card h3{margin:0 0 8px;font-size:19px;line-height:1.5;letter-spacing:.2px;color:var(--ink);}
+  .tp-action{margin:0;font-size:12.5px;line-height:1.75;color:#cfdcf0;}
+  .tp-steps{margin:12px 0 0;padding-left:16px;color:#b9c9dd;font-size:11.5px;line-height:1.65;}
+  .tp-steps li{margin-bottom:3px;}
+  .tp-basis{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);
+    color:var(--dim);font-size:10.5px;line-height:1.6;}
+  .tp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px;}
+  .tp-viz{margin:14px 0 0;}
+  .tp-viz svg{display:block;width:100%;height:16px;}
+  .tp-viz .cap{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:3px;}
+  .tp-chip{font-size:11px;padding:2px 7px;border-radius:6px;background:#0b1420;border:1px solid #24344a;color:#a9bdd8;}
+  .tp-chip.up{color:#8ee8bd;border-color:#21543f;}
+  .tp-chip.down{color:#ffb0ba;border-color:#5a2431;}
+  .tp-why{margin:6px 0 0;padding-left:15px;color:var(--muted);font-size:12px;line-height:1.75;}
+  .tp-why li{margin-bottom:3px;}
+  .tp-foot{position:relative;margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;
+    color:var(--dim);font-size:11.5px;line-height:1.85;}
+  .tp-foot p{margin:0 0 4px;}
+  .tp-foot b{color:var(--muted);}
+  .tp-foot-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;
+    color:var(--muted);font-size:12.5px;font-weight:600;}
+  .tp-more{position:static;display:inline-block;}
+  .tp-more>summary{list-style:none;cursor:pointer;width:18px;height:18px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:11px;}
+  .tp-more>summary::-webkit-details-marker{display:none;}
+  .tp-more[open]>summary{color:var(--ink);border-color:#3d5470;}
+  .tp-more-body{position:absolute;right:0;bottom:calc(100% + 8px);width:600px;max-width:72vw;z-index:9;
+    background:#121c28;border:1px solid #2c3d52;border-radius:12px;padding:14px 16px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55);color:var(--muted);font-size:11.5px;
+    line-height:1.7;text-align:left;}
+  .tp-more-body h4{margin:0 0 4px;font-size:12.5px;color:var(--ink);font-weight:700;}
+  .tp-more-body h4:not(:first-child){margin-top:10px;}
+  .tp-more-body ul{margin:0;padding-left:16px;}
+  .tp-more-body li{margin-bottom:2px;}
+  .tp-internal{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);
+    font-size:9.5px;color:#5a6c80;line-height:1.6;}
+  @media (max-width:980px){
+    .tp-2,.tp-2b,.tp-grid{grid-template-columns:1fr;}
+    .tp-hero-vs{grid-template-columns:1fr;}
+    .tp-hname,.tp-hname.r,.tp-hstyle,.tp-hstyle.r{grid-column:1;grid-row:auto;text-align:left;justify-self:start;}
+    .tp-hmid{display:none;}
+  }
+</style>
+</head>
+<body class="stApp"><div class="block-container">
+<div class="tp">
+  <div class="tp-hero">
+    <div class="tp-hero-top">
+      <div class="tp-title"><span class="tp-mark"></span><h1>战术面板</h1>
+        <span class="tp-season">CBA 2025–26 常规赛</span></div>
+      <div class="tp-hero-meta"><span class="tp-tag">全部 · 全季</span>
+        <span class="tp-snap">数据快照 2026-11-15 17:00 · RQ3 主运行 · 位置层 6/30 格显著</span></div>
+    </div>
+    <div class="tp-hero-vs">
+      <div class="tp-hname">广东东阳光</div>
+      <div class="tp-hstyle">挡拆驱动</div>
+      <div class="tp-hmid">VS</div>
+      <div class="tp-hname r">辽宁本钢</div>
+      <div class="tp-hstyle r">无球联动</div>
+    </div>
+  </div>
+
+  <div class="tp-sec"><h2>一、本赛季打法画像</h2><span class="hint">画像随「球队 + 口径」重算；森林图是全联盟全季估计，不随球队/口径变</span></div>
+  <div class="tp-2">
+    <div class="tp-chart"><h3>十类战术占比</h3><div class="ch">广东东阳光 · 全部/全季 vs 同口径联盟（白线）</div><svg viewBox="0 0 560 348" width="100%" role="img"><line x1="118.0" y1="26" x2="118.0" y2="330" stroke="#1b2a3a" stroke-width="1"/><text x="118.0" y="343" fill="#4d6379" font-size="9" text-anchor="middle">0%</text><line x1="276.2" y1="26" x2="276.2" y2="330" stroke="#1b2a3a" stroke-width="1"/><text x="276.2" y="343" fill="#4d6379" font-size="9" text-anchor="middle">10%</text><line x1="434.3" y1="26" x2="434.3" y2="330" stroke="#1b2a3a" stroke-width="1"/><text x="434.3" y="343" fill="#4d6379" font-size="9" text-anchor="middle">20%</text><text x="108" y="47" fill="#c3d2e6" font-size="11" text-anchor="end">挡拆持球</text><rect x="118" y="37" width="327.3" height="13" rx="3" fill="var(--red)" opacity="0.9"/><line x1="419.9" y1="35" x2="419.9" y2="52" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="453.3" y="48" fill="#9db2c9" font-size="10">20.7%</text><text x="108" y="77" fill="#c3d2e6" font-size="11" text-anchor="end">定点</text><rect x="118" y="67" width="312.9" height="13" rx="3" fill="#41556d" opacity="0.9"/><line x1="462.1" y1="65" x2="462.1" y2="82" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="470.1" y="78" fill="#9db2c9" font-size="10">19.8%</text><text x="108" y="107" fill="#c3d2e6" font-size="11" text-anchor="end">转换</text><rect x="118" y="97" width="263.8" height="13" rx="3" fill="#41556d" opacity="0.9"/><line x1="359.3" y1="95" x2="359.3" y2="112" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="389.8" y="108" fill="#9db2c9" font-size="10">16.7%</text><text x="108" y="137" fill="#c3d2e6" font-size="11" text-anchor="end">空切</text><rect x="118" y="127" width="146.4" height="13" rx="3" fill="var(--teal)" opacity="0.9"/><line x1="247.8" y1="125" x2="247.8" y2="142" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="272.4" y="138" fill="#9db2c9" font-size="10">9.3%</text><text x="108" y="167" fill="#c3d2e6" font-size="11" text-anchor="end">挡拆顺下</text><rect x="118" y="157" width="110.9" height="13" rx="3" fill="#41556d" opacity="0.9"/><line x1="218.1" y1="155" x2="218.1" y2="172" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="236.9" y="168" fill="#9db2c9" font-size="10">7.0%</text><text x="108" y="197" fill="#c3d2e6" font-size="11" text-anchor="end">二次进攻</text><rect x="118" y="187" width="105.5" height="13" rx="3" fill="var(--gold)" opacity="0.9"/><line x1="210.2" y1="185" x2="210.2" y2="202" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="231.5" y="198" fill="#9db2c9" font-size="10">6.7%</text><text x="108" y="227" fill="#c3d2e6" font-size="11" text-anchor="end">无球掩护</text><rect x="118" y="217" width="70.8" height="13" rx="3" fill="var(--gold)" opacity="0.9"/><line x1="177.4" y1="215" x2="177.4" y2="232" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="196.8" y="228" fill="#9db2c9" font-size="10">4.5%</text><text x="108" y="257" fill="#c3d2e6" font-size="11" text-anchor="end">背打</text><rect x="118" y="247" width="44.8" height="13" rx="3" fill="#41556d" opacity="0.9"/><line x1="177.4" y1="245" x2="177.4" y2="262" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="185.4" y="258" fill="#9db2c9" font-size="10">2.8%</text><text x="108" y="287" fill="#c3d2e6" font-size="11" text-anchor="end">手递手</text><rect x="118" y="277" width="42.7" height="13" rx="3" fill="#41556d" opacity="0.9"/><line x1="166.2" y1="275" x2="166.2" y2="292" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="174.2" y="288" fill="#9db2c9" font-size="10">2.7%</text><text x="108" y="317" fill="#c3d2e6" font-size="11" text-anchor="end">单打</text><rect x="118" y="307" width="39.4" height="13" rx="3" fill="var(--gold)" opacity="0.9"/><line x1="203.6" y1="305" x2="203.6" y2="322" stroke="#e9f0fa" stroke-width="1.4" opacity="0.55"/><text x="211.6" y="318" fill="#9db2c9" font-size="10">2.5%</text></svg></div>
+    <div class="tp-chart"><h3>战术与分差的关联（δ*）</h3><div class="ch">全联盟全季估计，不随球队/口径变；分/队内 SD，横线为 95% CrI</div><svg viewBox="0 0 560 348" width="100%" role="img"><line x1="293.1" y1="26" x2="293.1" y2="332" stroke="#3a4f69" stroke-width="1" stroke-dasharray="3 3"/><line x1="133.9" y1="28" x2="133.9" y2="332" stroke="#16222f" stroke-width="1"/><text x="133.9" y="344" fill="#4d6379" font-size="9" text-anchor="middle">-2</text><line x1="213.5" y1="28" x2="213.5" y2="332" stroke="#16222f" stroke-width="1"/><text x="213.5" y="344" fill="#4d6379" font-size="9" text-anchor="middle">-1</text><line x1="372.7" y1="28" x2="372.7" y2="332" stroke="#16222f" stroke-width="1"/><text x="372.7" y="344" fill="#4d6379" font-size="9" text-anchor="middle">+1</text><line x1="452.2" y1="28" x2="452.2" y2="332" stroke="#16222f" stroke-width="1"/><text x="452.2" y="344" fill="#4d6379" font-size="9" text-anchor="middle">+2</text><text x="108" y="48" fill="#c3d2e6" font-size="11" text-anchor="end">空切</text><line x1="387.2" y1="44" x2="479.7" y2="44" stroke="var(--teal)" stroke-width="2" opacity="0.55"/><circle cx="433.6" cy="44" r="3.6" fill="var(--teal)"/><text x="487.7" y="48" fill="#8fa3bd" font-size="9.5">+1.77</text><text x="108" y="78" fill="#c3d2e6" font-size="11" text-anchor="end">单打</text><line x1="300.0" y1="74" x2="388.3" y2="74" stroke="var(--gold)" stroke-width="2" opacity="0.55"/><circle cx="344.0" cy="74" r="3.6" fill="var(--gold)"/><text x="396.3" y="78" fill="#8fa3bd" font-size="9.5">+0.64</text><text x="108" y="108" fill="#c3d2e6" font-size="11" text-anchor="end">挡拆顺下</text><line x1="289.1" y1="104" x2="380.1" y2="104" stroke="#41556d" stroke-width="2" opacity="0.55"/><circle cx="334.2" cy="104" r="3.6" fill="#41556d"/><text x="388.1" y="108" fill="#8fa3bd" font-size="9.5">+0.52</text><text x="108" y="138" fill="#c3d2e6" font-size="11" text-anchor="end">定点</text><line x1="260.6" y1="134" x2="383.4" y2="134" stroke="#41556d" stroke-width="2" opacity="0.55"/><circle cx="321.4" cy="134" r="3.6" fill="#41556d"/><text x="391.4" y="138" fill="#8fa3bd" font-size="9.5">+0.36</text><text x="108" y="168" fill="#c3d2e6" font-size="11" text-anchor="end">转换</text><line x1="258.7" y1="164" x2="350.7" y2="164" stroke="#41556d" stroke-width="2" opacity="0.55"/><circle cx="304.6" cy="164" r="3.6" fill="#41556d"/><text x="358.7" y="168" fill="#8fa3bd" font-size="9.5">+0.15</text><text x="108" y="198" fill="#c3d2e6" font-size="11" text-anchor="end">手递手</text><line x1="223.4" y1="194" x2="324.1" y2="194" stroke="#41556d" stroke-width="2" opacity="0.55"/><circle cx="273.9" cy="194" r="3.6" fill="#41556d"/><text x="332.1" y="198" fill="#8fa3bd" font-size="9.5">-0.24</text><text x="108" y="228" fill="#c3d2e6" font-size="11" text-anchor="end">背打</text><line x1="213.5" y1="224" x2="310.6" y2="224" stroke="#41556d" stroke-width="2" opacity="0.55"/><circle cx="262.0" cy="224" r="3.6" fill="#41556d"/><text x="318.6" y="228" fill="#8fa3bd" font-size="9.5">-0.39</text><text x="108" y="258" fill="#c3d2e6" font-size="11" text-anchor="end">二次进攻</text><line x1="174.6" y1="254" x2="280.5" y2="254" stroke="var(--gold)" stroke-width="2" opacity="0.55"/><circle cx="227.6" cy="254" r="3.6" fill="var(--gold)"/><text x="288.5" y="258" fill="#8fa3bd" font-size="9.5">-0.82</text><text x="108" y="288" fill="#c3d2e6" font-size="11" text-anchor="end">无球掩护</text><line x1="175.8" y1="284" x2="272.1" y2="284" stroke="var(--gold)" stroke-width="2" opacity="0.55"/><circle cx="223.4" cy="284" r="3.6" fill="var(--gold)"/><text x="280.1" y="288" fill="#8fa3bd" font-size="9.5">-0.88</text><text x="108" y="318" fill="#c3d2e6" font-size="11" text-anchor="end">挡拆持球</text><line x1="146.3" y1="314" x2="265.1" y2="314" stroke="var(--red)" stroke-width="2" opacity="0.55"/><circle cx="206.2" cy="314" r="3.6" fill="var(--red)"/><text x="273.1" y="318" fill="#8fa3bd" font-size="9.5">-1.09</text></svg></div>
+  </div>
+
+  <div class="tp-sec"><h2>二、同样的战术，在哪终结</h2><span class="hint">四个有显著格的战术各画一张半场：颜色是效应，数字是本队在该区的出手占比</span></div>
+  <div class="tp-2b">
+    <div class="tp-chart"><h3>四个战术的半场读数</h3><div class="ch">效应＝分/队内 SD（全季）；占比＝本队该区结构（随球队/口径）</div><div class="tp-courts"><div class="tp-court on"><div class="tp-court-t">转换<span>本队 17%</span></div><svg viewBox="0 0 232 206" width="100%" role="img"><defs><clipPath id="ctTransitions"><rect x="8" y="6" width="216" height="190" rx="8"/></clipPath><marker id="ahctTransitions" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc857"/></marker></defs><rect x="8" y="6" width="216" height="190" rx="8" fill="#0c141e" stroke="#22303f" stroke-width="1.4"/><g clip-path="url(#ctTransitions)"><path d="M8,6 H224 V196 H8 Z M116,168 m-84,0 a84,84 0 1,0 168,0 a84,84 0 1,0 -168,0" fill-rule="evenodd" fill="#22303f" opacity="0.55"/><circle cx="116" cy="168" r="84" fill="var(--red)" opacity="0.47"/><rect x="80" y="104" width="72" height="92" fill="var(--teal)" opacity="0.47"/><circle cx="116" cy="168" r="84" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="4 3"/><rect x="80" y="104" width="72" height="92" fill="none" stroke="#3a4f69" stroke-width="1"/><circle cx="116" cy="104" r="26" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="3 3"/><circle cx="116" cy="172" r="4" fill="#ff8a4c"/><line x1="98" y1="180" x2="134" y2="180" stroke="#e9f0fa" stroke-width="1.6" opacity="0.6"/></g><rect x="8" y="6" width="216" height="190" rx="8" fill="none" stroke="#22303f" stroke-width="1.4"/><text x="16" y="30" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="start">三分 -0.02</text><text x="16" y="41" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 35%</text><text x="34" y="172" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="start">中距 -1.05</text><text x="34" y="183" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 9%</text><text x="116" y="118" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="middle">篮下 +1.07</text><text x="116" y="129" fill="#8fa3bd" font-size="8.5" text-anchor="middle">本队 56%</text><path d="M40,142 Q24.0,152.0 104,162" fill="none" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ahctTransitions)" opacity="0.95"/></svg></div><div class="tp-court"><div class="tp-court-t">背打<span>本队 3%</span></div><svg viewBox="0 0 232 206" width="100%" role="img"><defs><clipPath id="ctPostup"><rect x="8" y="6" width="216" height="190" rx="8"/></clipPath><marker id="ahctPostup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc857"/></marker></defs><rect x="8" y="6" width="216" height="190" rx="8" fill="#0c141e" stroke="#22303f" stroke-width="1.4"/><g clip-path="url(#ctPostup)"><path d="M8,6 H224 V196 H8 Z M116,168 m-84,0 a84,84 0 1,0 168,0 a84,84 0 1,0 -168,0" fill-rule="evenodd" fill="#22303f" opacity="0.55"/><circle cx="116" cy="168" r="84" fill="var(--red)" opacity="0.36"/><rect x="80" y="104" width="72" height="92" fill="#22303f" opacity="0.55"/><circle cx="116" cy="168" r="84" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="4 3"/><rect x="80" y="104" width="72" height="92" fill="none" stroke="#3a4f69" stroke-width="1"/><circle cx="116" cy="104" r="26" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="3 3"/><circle cx="116" cy="172" r="4" fill="#ff8a4c"/><line x1="98" y1="180" x2="134" y2="180" stroke="#e9f0fa" stroke-width="1.6" opacity="0.6"/></g><rect x="8" y="6" width="216" height="190" rx="8" fill="none" stroke="#22303f" stroke-width="1.4"/><text x="16" y="30" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="start">三分 +0.10</text><text x="16" y="41" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 6%</text><text x="34" y="172" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="start">中距 -0.52</text><text x="34" y="183" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 53%</text><text x="116" y="118" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="middle">篮下 +0.42</text><text x="116" y="129" fill="#8fa3bd" font-size="8.5" text-anchor="middle">本队 41%</text><circle cx="40" cy="142" r="11" fill="none" stroke="var(--red)" stroke-width="2" opacity="0.9"/><line x1="33" y1="149" x2="47" y2="135" stroke="var(--red)" stroke-width="2" opacity="0.9"/></svg></div><div class="tp-court"><div class="tp-court-t">手递手<span>本队 3%</span></div><svg viewBox="0 0 232 206" width="100%" role="img"><defs><clipPath id="ctHandoff"><rect x="8" y="6" width="216" height="190" rx="8"/></clipPath><marker id="ahctHandoff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc857"/></marker></defs><rect x="8" y="6" width="216" height="190" rx="8" fill="#0c141e" stroke="#22303f" stroke-width="1.4"/><g clip-path="url(#ctHandoff)"><path d="M8,6 H224 V196 H8 Z M116,168 m-84,0 a84,84 0 1,0 168,0 a84,84 0 1,0 -168,0" fill-rule="evenodd" fill="var(--teal)" opacity="0.35"/><circle cx="116" cy="168" r="84" fill="#22303f" opacity="0.55"/><rect x="80" y="104" width="72" height="92" fill="#22303f" opacity="0.55"/><circle cx="116" cy="168" r="84" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="4 3"/><rect x="80" y="104" width="72" height="92" fill="none" stroke="#3a4f69" stroke-width="1"/><circle cx="116" cy="104" r="26" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="3 3"/><circle cx="116" cy="172" r="4" fill="#ff8a4c"/><line x1="98" y1="180" x2="134" y2="180" stroke="#e9f0fa" stroke-width="1.6" opacity="0.6"/></g><rect x="8" y="6" width="216" height="190" rx="8" fill="none" stroke="#22303f" stroke-width="1.4"/><text x="16" y="30" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="start">三分 +0.43</text><text x="16" y="41" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 51%</text><text x="34" y="172" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="start">中距 -0.15</text><text x="34" y="183" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 28%</text><text x="116" y="118" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="middle">篮下 -0.27</text><text x="116" y="129" fill="#8fa3bd" font-size="8.5" text-anchor="middle">本队 21%</text><path d="M104,162 Q48.0,104.0 64,46" fill="none" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ahctHandoff)" opacity="0.95"/></svg></div><div class="tp-court"><div class="tp-court-t">挡拆顺下<span>本队 7%</span></div><svg viewBox="0 0 232 206" width="100%" role="img"><defs><clipPath id="ctPickRollRollMan"><rect x="8" y="6" width="216" height="190" rx="8"/></clipPath><marker id="ahctPickRollRollMan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc857"/></marker></defs><rect x="8" y="6" width="216" height="190" rx="8" fill="#0c141e" stroke="#22303f" stroke-width="1.4"/><g clip-path="url(#ctPickRollRollMan)"><path d="M8,6 H224 V196 H8 Z M116,168 m-84,0 a84,84 0 1,0 168,0 a84,84 0 1,0 -168,0" fill-rule="evenodd" fill="var(--red)" opacity="0.36"/><circle cx="116" cy="168" r="84" fill="#22303f" opacity="0.55"/><rect x="80" y="104" width="72" height="92" fill="var(--teal)" opacity="0.36"/><circle cx="116" cy="168" r="84" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="4 3"/><rect x="80" y="104" width="72" height="92" fill="none" stroke="#3a4f69" stroke-width="1"/><circle cx="116" cy="104" r="26" fill="none" stroke="#3a4f69" stroke-width="1" stroke-dasharray="3 3"/><circle cx="116" cy="172" r="4" fill="#ff8a4c"/><line x1="98" y1="180" x2="134" y2="180" stroke="#e9f0fa" stroke-width="1.6" opacity="0.6"/></g><rect x="8" y="6" width="216" height="190" rx="8" fill="none" stroke="#22303f" stroke-width="1.4"/><text x="16" y="30" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="start">三分 -0.48</text><text x="16" y="41" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 11%</text><text x="34" y="172" fill="#7f93aa" font-size="10.5" font-weight="400" text-anchor="start">中距 +0.01</text><text x="34" y="183" fill="#8fa3bd" font-size="8.5" text-anchor="start">本队 27%</text><text x="116" y="118" fill="#e9f0fa" font-size="10.5" font-weight="700" text-anchor="middle">篮下 +0.48</text><text x="116" y="129" fill="#8fa3bd" font-size="8.5" text-anchor="middle">本队 62%</text><path d="M64,46 Q48.0,104.0 104,162" fill="none" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ahctPickRollRollMan)" opacity="0.95"/></svg></div></div><div class="tp-zone-legend">金箭头＝建议把出手往这个方向挪；红叉＝这一区偏负、能减就减；灰色区＝区间跨 0，不解读。金框＝最终落位地区卡选中的战术。</div></div>
+    <div class="tp-stack">
+      <div class="tp-chart"><h3>风格对位战绩</h3><div class="ch">随我方风格变，不随口径变；本队风格所在行加粗</div><svg viewBox="0 0 440 236" width="100%" role="img"><text x="148.0" y="32" fill="#8fa3bd" font-size="10" text-anchor="middle">挡拆驱动</text><text x="260.0" y="32" fill="#8fa3bd" font-size="10" text-anchor="middle">转换单打</text><text x="372.0" y="32" fill="#8fa3bd" font-size="10" text-anchor="middle">无球联动</text><text x="84" y="74.0" fill="#e9f0fa" font-size="10.5" text-anchor="end">挡拆驱动</text><rect x="95" y="47" width="106" height="46" rx="5" fill="var(--gold)" opacity="0.10" stroke="#5a7ea8" stroke-width="1.6"/><text x="148.0" y="68.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">50%</text><text x="148.0" y="84.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=92</text><rect x="207" y="47" width="106" height="46" rx="5" fill="var(--teal)" opacity="0.17" stroke="#5a7ea8" stroke-width="1.6"/><text x="260.0" y="68.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">66%</text><text x="260.0" y="84.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=88</text><rect x="319" y="47" width="106" height="46" rx="5" fill="var(--teal)" opacity="0.15" stroke="#5a7ea8" stroke-width="1.6"/><text x="372.0" y="68.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">61%</text><text x="372.0" y="84.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=104</text><text x="84" y="126.0" fill="#9db2c9" font-size="10.5" text-anchor="end">转换单打</text><rect x="95" y="99" width="106" height="46" rx="5" fill="var(--red)" opacity="0.17" stroke="#22303f" stroke-width="1"/><text x="148.0" y="120.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">34%</text><text x="148.0" y="136.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=88</text><rect x="207" y="99" width="106" height="46" rx="5" fill="var(--gold)" opacity="0.10" stroke="#22303f" stroke-width="1"/><text x="260.0" y="120.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">50%</text><text x="260.0" y="136.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=66</text><rect x="319" y="99" width="106" height="46" rx="5" fill="var(--red)" opacity="0.12" stroke="#22303f" stroke-width="1"/><text x="372.0" y="120.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">45%</text><text x="372.0" y="136.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=85</text><text x="84" y="178.0" fill="#9db2c9" font-size="10.5" text-anchor="end">无球联动</text><rect x="95" y="151" width="106" height="46" rx="5" fill="var(--red)" opacity="0.15" stroke="#22303f" stroke-width="1"/><text x="148.0" y="172.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">39%</text><text x="148.0" y="188.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=104</text><rect x="207" y="151" width="106" height="46" rx="5" fill="var(--teal)" opacity="0.12" stroke="#22303f" stroke-width="1"/><text x="260.0" y="172.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">55%</text><text x="260.0" y="188.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=85</text><rect x="319" y="151" width="106" height="46" rx="5" fill="var(--gold)" opacity="0.10" stroke="#22303f" stroke-width="1"/><text x="372.0" y="172.0" fill="#e9f0fa" font-size="13" font-weight="600" text-anchor="middle">50%</text><text x="372.0" y="188.0" fill="#8fa3bd" font-size="9" text-anchor="middle">n=90</text></svg></div>
+      <div class="tp-chart"><h3>月度场均净胜分</h3><div class="ch">广东东阳光 的赛季走势（按月，不随口径；剔除不足 5 场的月份）</div><svg viewBox="0 0 440 178" width="100%" role="img"><line x1="40" y1="86.0" x2="414" y2="86.0" stroke="#2b3d52" stroke-width="1"/><text x="34" y="89.0" fill="#4d6379" font-size="9" text-anchor="end">0</text><polyline points="40.0,50.0 164.7,66.3 289.3,51.2 414.0,73.5" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="40.0" cy="50.0" r="3.2" fill="var(--blue)"/><text x="40.0" y="41.0" fill="#a8cdff" font-size="9" text-anchor="middle">+9</text><text x="40.0" y="160" fill="#54697f" font-size="9" text-anchor="middle">25-12</text><circle cx="164.7" cy="66.3" r="3.2" fill="var(--blue)"/><text x="164.7" y="57.3" fill="#a8cdff" font-size="9" text-anchor="middle">+5</text><text x="164.7" y="160" fill="#54697f" font-size="9" text-anchor="middle">26-01</text><circle cx="289.3" cy="51.2" r="3.2" fill="var(--blue)"/><text x="289.3" y="42.2" fill="#a8cdff" font-size="9" text-anchor="middle">+9</text><text x="289.3" y="160" fill="#54697f" font-size="9" text-anchor="middle">26-03</text><circle cx="414.0" cy="73.5" r="3.2" fill="var(--blue)"/><text x="414.0" y="64.5" fill="#a8cdff" font-size="9" text-anchor="middle">+3</text><text x="414.0" y="160" fill="#54697f" font-size="9" text-anchor="middle">26-04</text></svg></div>
+    </div>
+  </div>
+
+  <div class="tp-sec"><h2>三、能给教练的 4 张卡</h2><span class="hint">卡片跟随球队与口径：用量、排名、三区结构按当前口径重算；效应值仍是全季估计</span></div>
+<div class="tp-grid"><div class="tp-card up"><div class="top"><span class="tp-num">01</span><span class="tp-kind up">主要进攻方向 · 空切</span><span class="tp-conf high">置信度 高</span></div><h3>空切已经打得多，保持即可</h3><p class="tp-action">本口径下，你们空切占 9.3%，在联盟 20 队里属于偏多（前 25% 左右）。数量不用再加。</p><div class="tp-viz"><svg viewBox="0 0 260 16" preserveAspectRatio="none"><rect x="2" y="5" width="256" height="7" rx="3.5" fill="#0b1420"/><rect x="2" y="5" width="152.0" height="7" rx="3.5" fill="var(--teal)" opacity="0.85"/><line x1="136.7" y1="2" x2="136.7" y2="15" stroke="#e9f0fa" stroke-width="1.4" opacity="0.75"/></svg><div class="cap"><span>本队 9.3%</span><span>联盟 8.2%</span></div></div><ol class="tp-steps"><li>空切回合数量保持，不再硬加战术；</li><li>重点看空切后的最终落位和终结质量，参考「最终落位区域」卡；</li><li>如果空切后经常变成低效终结，优先改落点，不是加次数。</li></ol><div class="tp-basis">数据依据：空切用量每高一个标准差，场均约 +1.77 分；本队用量排联盟约 P76。</div></div><div class="tp-card down"><div class="top"><span class="tp-num">02</span><span class="tp-kind down">避免进攻方向 · 挡拆持球</span><span class="tp-conf mid">置信度 中</span></div><h3>挡拆持球是骨架，改短不改少</h3><p class="tp-action">在全部/全季下，你们挡拆持球占 20.7%，在联盟 20 队里属于偏多（第 82 百分位，约前 25%）。数量别再往上加；它是骨架，但要改短时进攻、改早出球。</p><div class="tp-viz"><svg viewBox="0 0 260 16" preserveAspectRatio="none"><rect x="2" y="5" width="256" height="7" rx="3.5" fill="#0b1420"/><rect x="2" y="5" width="146.1" height="7" rx="3.5" fill="var(--red)" opacity="0.85"/><line x1="136.7" y1="2" x2="136.7" y2="15" stroke="#e9f0fa" stroke-width="1.4" opacity="0.75"/></svg><div class="cap"><span>本队 20.7%</span><span>联盟 19.1%</span></div></div><ol class="tp-steps"><li>改成短挡拆、早顺下，少让持球人停球硬解；</li><li>落后时别把它当成唯一追分手段，留一些无球切入和转换回合；</li><li>优先改“短挡拆 + 早出球”。</li></ol><div class="tp-basis">数据依据：挡拆持球用量每高一个标准差，效应约 -1.09 分；本队用量排联盟约 P82。</div></div><div class="tp-card zone"><div class="top"><span class="tp-num">03</span><span class="tp-kind zone">最终落位区域 · 转换进攻</span><span class="tp-conf mid">置信度 中</span></div><h3>「转换进攻」多打篮下，少停中距</h3><p class="tp-action">在全部/全季下，这项战术有 9% 落在中距、56% 落在篮下。把中距那部分往篮下挪，哪怕只挪三分之一，也是这项最直接的收益。</p><div class="tp-viz"><svg viewBox="0 0 260 16" preserveAspectRatio="none"><rect x="2.0" y="5" width="143.2" height="7" fill="var(--teal)" opacity="0.85"/><rect x="145.2" y="5" width="23.5" height="7" fill="var(--red)" opacity="0.85"/><rect x="168.7" y="5" width="89.3" height="7" fill="var(--red)" opacity="0.35"/></svg><div class="cap"><span>篮下 56%</span><span>中距 9%</span><span>三分 35%</span></div></div><div class="tp-basis">数据依据：篮下 +1.07 分、中距 -1.05 分（相对该战术三区平均）；本队 篮下 占 56%、中距 占 9%。</div></div><div class="tp-card match"><div class="top"><span class="tp-num">04</span><span class="tp-kind match">对手风格 · 对位预案</span><span class="tp-conf mid">置信度 中</span></div><h3>相对对手占优，预案照打</h3><p class="tp-action">历史上你们这种风格打对方这种风格，104 场里赢了 63 场（61%），相对占优。但这不是“必胜预测”。</p><div class="tp-viz"><svg viewBox="0 0 260 16" preserveAspectRatio="none"><rect x="2" y="5" width="256" height="7" rx="3.5" fill="#0b1420"/><rect x="2" y="5" width="155.1" height="7" rx="3.5" fill="#5aa9ff" opacity="0.85"/><line x1="130.0" y1="2" x2="130.0" y2="15" stroke="#e9f0fa" stroke-width="1.4" opacity="0.7"/></svg><div class="cap"><span>胜率 61%</span><span>五成线</span></div></div><div class="tp-basis">数据依据：历史交锋 104 场，63 胜，胜率 60.6%；用途=预案，并非预测。</div></div></div>
+  <div class="tp-foot">
+    <div class="tp-foot-top">这张卡能说到哪、不能说到哪
+      <details class="tp-more"><summary title="展开详情">?</summary>
+        <div class="tp-more-body">
+          <h4>1. 这张卡能说到哪</h4>
+          <ul>
+            <li><b>风格画像</b>：只描述双方主导打法，是“对位提醒”，不参与强弱推断。</li>
+            <li><b>赛前准备</b>：赛前额外加战术信息，没有看到能多赢的增量；准备会重点放在节奏、轮换和临场调整。</li>
+            <li><b>战术层</b>：只认两条明确证据——空切用量每高一档约 <b>+1.77 分/档</b>；挡拆持球用量每高一档约 <b>-1.09 分/档</b>。</li>
+            <li><b>位置层</b>：只认 <b>6 个有明确证据的落位格</b>；没有明确证据的格，不建议硬改。</li>
+          </ul>
+          <h4>2. 模型量级怎么看</h4>
+          <ul>
+            <li>训练拟合解释力约 <b>六成</b>（R² 0.61）；</li>
+            <li>换到没见过的比赛，解释力约 <b>四成七</b>（样本外 R² 0.474）；</li>
+            <li>预测与实际平均差约 <b>12.5 分</b>；</li>
+            <li>95% 预测区间实际覆盖 <b>97.5%</b>，区间表现较好；</li>
+            <li>前后半季方向一致的指标只有 <b>3/9</b>，稳定性一般，所以只能当趋势参考。</li>
+          </ul>
+          <h4>3. 不能怎么用</h4>
+          <ul>
+            <li>不把它当成“最优战术”清单；</li>
+            <li>不承诺执行即取胜；</li>
+            <li>不做赛前胜负判断；</li>
+            <li>不承诺减少挡拆或调整落位就能多赢分。</li>
+          </ul>
+          <div class="tp-internal">内部编号：RQ1=画像仅描述；RQ2=赛前加战术无增量；RQ3=战术仅空切/挡拆持球两条、位置仅 6 个显著格。</div>
+        </div>
+      </details>
+    </div>
+    <p><b>这张卡怎么用：</b>风格画像只描述双方怎么打，不判断谁强谁弱；赛前临时加战术信息，没看到能多赢的证据，所以别堆新战术。战术层只认两条明确证据：<b>空切用量每高一档约 +1.77 分；挡拆持球每高一档约 -1.09 分</b>。位置层只认 <b>6 个有明确证据的落位格</b>，其他格不硬改。</p>
+    <p><b>模型可信度：</b>训练解释力约六成，换到新比赛约四成七；平均误差约 <b>12.5 分</b>；95% 区间实际覆盖 <b>97.5%</b>；但前后半季方向一致的只有 <b>3/9</b>，稳定性一般。</p>
+    <p><b>使用边界：</b>这是准备会参考，不做赛前胜负判断；不承诺执行即取胜；不承诺减少挡拆或调整落位就能多赢分。</p>
+  </div>
+</div>
+</div></body></html>

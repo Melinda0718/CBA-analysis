@@ -1,0 +1,63 @@
+{
+  "run_at": "2026-11-02T09:49:50",
+  "script": "C:\\Users\\gyz20\\Desktop\\CBA\\RQ3_队内比较\\scripts\\bayes_rq3.py",
+  "data": {
+    "file": "C:\\Users\\gyz20\\Desktop\\CBA\\RQ3_队内比较\\00_team_game_matrix.csv",
+    "rows": 802,
+    "teams": 20,
+    "sha1": "5089a68c5c87b98b926edcd2296340bd65ff995f"
+  },
+  "model": {
+    "formula": "margin ~ home + S_own + within(d1..d9) + between(d1..d9) + (1|team) - (1|opp)",
+    "parameterisation": "single team effect, +1 own / -1 opp (mirror-consistent); Mundlak within/between split",
+    "delta_prior_sd": 2.5,
+    "ig_prior": [
+      0.01,
+      0.01
+    ]
+  },
+  "mcmc": {
+    "chains": 4,
+    "iters": 4000,
+    "burn": 1000,
+    "thin": 2,
+    "seeds": [
+      11,
+      12,
+      13,
+      14
+    ]
+  },
+  "convergence": {
+    "rhat_beta": 0.9913394563135155,
+    "rhat_w": 0.9747229820785767,
+    "rhat_sigma": 1.000122318686625
+  },
+  "fit": {
+    "m1 底子+主客+赛前实力": {
+      "R2_均值": 0.5343,
+      "R2_2.5%": 0.5065,
+      "R2_97.5%": 0.5609,
+      "残差SD_均值": 11.7153,
+      "n": 802,
+      "ΔR2_相对m1": 0.0
+    },
+    "m4 m1+主客战术差（9 项）": {
+      "R2_均值": 0.5845,
+      "R2_2.5%": 0.5569,
+      "R2_97.5%": 0.6111,
+      "残差SD_均值": 11.1364,
+      "n": 802,
+      "ΔR2_相对m1": 0.0502
+    },
+    "m4-clr CLR 坐标版": {
+      "R2_均值": 0.559,
+      "R2_2.5%": 0.5316,
+      "R2_97.5%": 0.5866,
+      "残差SD_均值": 11.4599,
+      "n": 802,
+      "ΔR2_相对m1": 0.0247
+    }
+  },
+  "runtime_sec": 61.3
+}
