@@ -1,0 +1,629 @@
+\documentclass[10.5pt,a4paper]{extarticle}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=SimHei, ItalicFont=KaiTi]{SimSun}
+\setmainfont{Times New Roman}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,xcolor,booktabs,longtable,array,float,indentfirst,setspace}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTpre}{7pt}\setlength{\LTpost}{7pt}
+\usepackage{titlesec}
+\titleformat{\subsection}[block]{\normalfont\bfseries\fontsize{14pt}{18pt}\selectfont}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{18pt}{8pt}
+\titleformat{\subsubsection}[block]{\normalfont\bfseries\fontsize{12.5pt}{16pt}\selectfont}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{12pt}{6pt}
+\titleformat{\paragraph}[block]{\normalfont\bfseries\fontsize{11pt}{14pt}\selectfont}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{10pt}{6pt}
+\setcounter{secnumdepth}{0}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{2em}
+\emergencystretch=3em
+\linespread{1.5}
+\pagestyle{plain}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\begin{document}
+\hypertarget{ux65b9ux6cd5-methods}{%
+\subsection{2 方法 Methods}\label{ux65b9ux6cd5-methods}}
+
+\hypertarget{ux6570ux636eux4e0eux6837ux672c-data-and-sample}{%
+\subsubsection{2.1 数据与样本 Data and Sample}\label{ux6570ux636eux4e0eux6837ux672c-data-and-sample}}
+
+本研究数据来源于 InStat 追踪系统，涵盖 2025--2026 赛季中国男子篮球职业联赛（CBA）常规赛 20 支球队在 97 个比赛日内的全部 401 场非加时比赛。由于三个研究问题对观测独立性的要求不同，数据按两种形式组织：RQ1 的无监督聚类与 RQ3 的队内分差建模将每场比赛拆为主、客两行，形成 802 条球队---场次观测；RQ2 的赛前胜负预测则每场保留一行、以主队为视角，共 401 条记录。
+
+We obtained game-level tracking data from InStat for all 401 non-overtime games played by 20 teams across 97 game days in the 2025--2026 Chinese Basketball Association (CBA) regular season. Because the three research questions impose different independence requirements, we organized the data in two layouts. For unsupervised clustering (RQ1) and within-team point-margin modeling (RQ3), each game was split into home and away rows, giving a team-game panel of 802 observations. For pre-game win prediction (RQ2), each game appeared once from the home team's perspective (n = 401 games).
+
+进攻端预测变量采用 InStat 口径的 10 类进攻方式使用占比（FREQ\%），包括：转换进攻、挡拆持球人、面框单打、低位背打、定点接球、无球掩护、手递手、空切、挡拆顺下与二次进攻。每类战术再按终结区域（篮下、中距、三分）拆分，形成 30 个「战术 × 位置」单元。建模前将 10 类战术占比逐行归一至合计 100\%，统一到同一成分尺度。少量缺失终结区域分布的「场次 × 主客侧 × 战术」单元按 0 保留，不作插补；具体清洗规则与缺失数量见附录 A.1。
+
+The offensive predictors are possession shares (FREQ\%) across ten InStat play types: Transition, pick-and-roll (PnR) Ball Handler, Isolation, Post-Up, Spot-Up, Off-Screen, Handoff, Cut, PnR Roll Man, and Putbacks. Each play type was further split by finishing zone---rim, mid-range, and three-point---into 30 play-type × zone cells. Before modeling, we row-normalized the ten play-type shares to sum to 100\% on a common compositional scale. The small fraction of cells with missing finishing-zone breakdowns was left at zero without imputation; exact data-cleaning and missingness counts are reported in Appendix A.1.
+
+\hypertarget{ux53d8ux91cfux4e0eux5b9eux529bux57faux7ebf-variables-and-strength-baseline}{%
+\subsubsection{2.2 变量与实力基线 Variables and Strength Baseline}\label{ux53d8ux91cfux4e0eux5b9eux529bux57faux7ebf-variables-and-strength-baseline}}
+
+RQ2 的结局变量为主队获胜与否（二分类）；RQ3 的主结局为球队视角的单场分差，即本队得分减去对手得分，因此同场主、客两行的分差互为相反数。胜负仅在补充的嵌套模型比较中作为次要指标。所有赛前变量均不使用未来信息：赛前实力基线 S 仅由此前已结束的比赛计算，是经收缩的胜率差；赛季初的胜率向 0.5 适度收缩，以减少小样本波动。RQ2 的滞后战术特征同样只使用各队自己的赛前比赛，赛季初向截至该日的累计联盟均值平滑收缩，最终以主队减客队的形式进入模型。具体公式与收缩系数见附录 A.2。
+
+RQ2 models a binary indicator for a home-team win. RQ3 models single-game point margin from the team's perspective---team points minus opponent points, so the two rows of any game have opposite signs. Game outcome (win/loss) appears only as a secondary metric in the supplementary nested-model comparison. No future information entered any pre-game variable: the strength baseline S was computed solely from prior completed games as a shrinkage-adjusted win-rate differential, with early-season win rates shrunk mildly toward 0.5 to damp small-sample noise. Lagged play-type features in RQ2 likewise used each team's own prior games, smoothed toward the cumulative to-date league average early in the season and entered as home-minus-away differences. Exact formulas and shrinkage constants are given in Appendix A.2.
+
+\hypertarget{rq1ux8fdbux653bux6253ux6cd5ux7ed3ux6784ux7684ux65e0ux76d1ux7763ux805aux7c7b-unsupervised-clustering-of-offensive-play-type-structure}{%
+\subsubsection{2.3 RQ1：进攻打法结构的无监督聚类 Unsupervised Clustering of Offensive Play-Type Structure}\label{rq1ux8fdbux653bux6253ux6cd5ux7ed3ux6784ux7684ux65e0ux76d1ux7763ux805aux7c7b-unsupervised-clustering-of-offensive-play-type-structure}}
+
+RQ1 仅以逐行归一后的 10 类战术占比为输入，对 802 条球队---场次观测进行聚类；胜负、得分、分差、回合数及主客场身份均被排除，因此聚类结果只反映进攻打法结构。占比经中心化对数比（CLR）变换后，我们依据簇分离度、按比赛分组的重采样稳定性与最小簇规模，比较候选聚类算法及聚类数（预处理、算法比较与稳定性指标详见附录 A.3）。随后，该研究先检验仅凭球队所属的簇能否预测比赛胜负，再比较不同簇的球队交手时胜率是否有明显差异。
+
+In RQ1, we clustered the 802 team-game observations using only the row-normalized ten play-type shares. Game outcomes, scores, point margins, possessions, and home/away indicators were excluded so the clusters reflect offensive play-type structure alone. After applying a compositional transformation to the shares, we evaluated candidate clustering algorithms and cluster counts based on cluster separation, game-grouped resampling stability, and minimum cluster size (details on preprocessing, algorithm comparisons, and stability metrics appear in Appendix A.3). We then checked whether cluster membership alone predicts game outcomes, whether cross-cluster matchups show systematic win-rate differences.
+
+\hypertarget{rq2ux8d5bux524dux9884ux6d4bux589eux91cf-pre-game-incremental-predictive-value}{%
+\subsubsection{2.4 RQ2：赛前预测增量 Pre-Game Incremental Predictive Value}\label{rq2ux8d5bux524dux9884ux6d4bux589eux91cf-pre-game-incremental-predictive-value}}
+
+RQ2 检验赛前滞后战术占比能否在赛前实力基线 S 之外提供折外胜负预测的增量。主模型为 L2 正则化逻辑回归，采用按时间扩张窗口的滚动起点交叉验证。赛季初的比赛作为 burn-in 训练窗不参与评分，其后比赛按完整比赛日边界划分为 5 个连续测试折。正则化强度只在内层历史折上调参，以避免时间泄漏。我们在完全相同的测试折上比较 6 个特征集：仅 S、滞后战术占比（Alag）、滞后「战术 × 位置」占比（Blag），以及在 S 上加入这两个模块的三种组合设定。
+
+RQ2 asks whether lagged pre-game play-type shares improve out-of-fold win prediction beyond the pre-game strength baseline S. Our primary model is L2-regularized logistic regression evaluated by rolling-origin cross-validation. Early-season games formed a burn-in training window, and subsequent games were partitioned along full game-day boundaries into five sequential test folds. Regularization strength was tuned only within inner historical folds to avoid temporal leakage. We compared six feature sets on the exact same test folds: S alone, lagged play-type shares (Alag), lagged play-type × zone shares (Blag), and the three augmented specifications adding these blocks to S.
+
+模型表现以五折平均 AUC 及其配对差 ΔAUC 评价；事前规定的有意义增量标准为 ΔAUC ≥ +0.05 且 95\% 置信区间下限大于 0。作为稳健性检验，我们使用极端梯度提升（XGBoost）与随机森林（RF）重复评估，开展共线性诊断与安慰剂噪声对照，并检验不同的收缩强度、历史窗口、折边界与正则化设定。完整验证细节与诊断表见附录 A.4。
+
+Model performance was judged by five-fold mean AUC and paired ΔAUC, with a pre-specified bar for meaningful gain of ΔAUC ≥ +0.05 and a 95\% confidence interval lower bound above zero. As robustness checks, we repeated the evaluation with XGBoost and random forest, ran collinearity diagnostics and placebo-noise controls, and tested alternative shrinkage, history-window, fold-boundary, and regularization settings. Full validation details and diagnostic tables are provided in Appendix A.4.
+
+\hypertarget{rq3ux961fux5185ux6218ux672fux914dux7f6eux4e0eux5206ux5dee-within-team-play-type-allocation-and-point-margin}{%
+\subsubsection{2.5 RQ3：队内战术配置与分差 Within-Team Play-Type Allocation and Point Margin}\label{rq3ux961fux5185ux6218ux672fux914dux7f6eux4e0eux5206ux5dee-within-team-play-type-allocation-and-point-margin}}
+
+RQ3 使用相同的 802 条球队---场次观测，考察单场分差与队内标准化战术占比差异的关系。每场比赛先计算「本队 − 对手」的战术占比差，再用该队该战术的赛季均值与标准差标准化；因此预测变量每增加 1 个单位，相当于该队该战术使用较其赛季平均高出 1 个队内标准差。模型采用带 Mundlak 分解的贝叶斯分层线性回归，将队内离差与队间均值分开，并控制主场优势、赛前实力 S 以及球队与对手随机效应。
+
+RQ3 uses the same 802 team-game observations to relate single-game point margin to within-team standardized play-type differentials. For each game, we computed the team-minus-opponent share difference and standardized it using each team's seasonal mean and standard deviation. A one-unit change in a predictor therefore corresponds to a 1-SD increase above a team's own season average. We fitted a Bayesian hierarchical linear regression with a Mundlak decomposition, separating within-team deviations from between-team means while adjusting for home-court advantage, pre-game strength S, and team and opponent random effects.
+
+由于十类占比之和恒为 100\%，主效应以不依赖参照类选择的 1/9 成分对比（δ*）报告：它表示某类战术增加、同时其余九类按比例减少时，与分差的净关联。第二个建模层加入战术内终结区域配比（篮下、中距、三分），从而将终结区域配比与战术总体使用量分离开。我们主要以 WAIC 比较仅占比模型与完整模型，并检查其在时间切分与留出球队切分下的样本外表现，同时进行前后半季重估，以及跨球队效应规格与先验设定的敏感性分析。模型方程、先验分布、MCMC 设定与完整稳健性检验方案见附录 A.5。
+
+Because the ten shares sum to 100\%, main effects are reported as reference-invariant 1/9 compositional contrasts (δ*)---the net point-margin association of increasing one play type while proportionally reducing the other nine. A second modeling layer adds within-play-type finishing-zone proportions (rim, mid-range, and three-point) so finishing-zone composition is separated from overall play-type volume. We compared the share-only and full models primarily via WAIC and checked out-of-sample performance across temporal and team-holdout splits, alongside half-season re-estimation and sensitivity analyses across team-effect specifications and priors. Model equations, prior distributions, MCMC settings, and the full robustness grid are documented in Appendix A.5.
+
+\hypertarget{ux5206ux98ceux683cux5206ux5c42ux5206ux6790ux4e0eux6218ux672fux9762ux677f-style-stratified-analysis-and-tactical-decision-support-dashboard}{%
+\subsubsection{2.6 分风格分层分析与战术面板 Style-Stratified Analysis and Tactical Decision-Support Dashboard}\label{ux5206ux98ceux683cux5206ux5c42ux5206ux6790ux4e0eux6218ux672fux9762ux677f-style-stratified-analysis-and-tactical-decision-support-dashboard}}
+
+为检验队内关联在不同进攻风格下方向是否一致，我们依据赛季平均画像将 20 支球队分为三组：挡拆驱动（PnR-driven，7 队）、无球联动（Off-ball，7 队）与转换单打（Transition-iso，6 队）。各组在相同预测变量框架下，用未施加收缩先验的普通最小二乘（OLS）重新估计 δ*。由于每组仅 6--7 个球队聚类，本分析仅作为方向稳定性的补充检验。作为应用转化示意，战术面板整合三类风格画像、风格对位战绩与 3.3.3 节的终结区域效应，针对给定对阵与分差输出 4--5 张建议卡；每张卡均列出证据来源、样本量及「关联非因果」提示。风格组定义与卡片启发式排序权重见附录 A.6。
+
+To check whether within-team associations hold in the same direction across offensive styles, we partitioned the 20 teams into three style groups based on season-average profiles: PnR-driven (7 teams), Off-ball (7 teams), and Transition-iso (6 teams). Within each group, we re-estimated δ* under the same predictor set using unpenalized ordinary least squares (OLS). Because each stratum contains only 6--7 team clusters, this analysis serves purely as a supplementary check on directional stability. For applied demonstration, a tactical dashboard combines the three style profiles, style-matchup records, and the finishing-zone effects from Section 3.3.3 to output 4--5 recommendation cards for a given matchup and score margin; each card lists its evidence source, sample size, and an "association, not causation" note. Style-group definitions and heuristic card-ranking weights are detailed in Appendix A.6.
+
+\hypertarget{ux8f6fux4ef6ux4e0eux53efux590dux73b0ux6027-software-and-reproducibility}{%
+\subsubsection{2.7 软件与可复现性 Software and Reproducibility}\label{ux8f6fux4ef6ux4e0eux53efux590dux73b0ux6027-software-and-reproducibility}}
+
+数据处理、聚类、交叉验证、贝叶斯建模与绘图均在 Python 中完成，并固定随机种子。脚本、环境文件与存档结果按研究问题分目录整理，因此正文及附录各表中的每个数值均可由对应存档 CSV 文件直接复现。附录 A.7 列出所用软件库，并说明自编 MCMC 采样器。
+
+All data processing, clustering, cross-validation, Bayesian modeling, and plotting were implemented in Python with fixed random seeds. Scripts, environment files, and saved outputs are organized by research question, so every number in the main text and supplementary tables reproduces directly from the archived CSV files. Appendix A.7 lists software libraries and documents the custom MCMC sampler.
+
+\newpage
+\hypertarget{ux7ed3ux679c-results}{%
+\subsection{结果 Results}\label{ux7ed3ux679c-results}}
+
+\hypertarget{ux8fdbux653bux6253ux6cd5ux7ed3ux6784rq1-offensive-play-type-structure}{%
+\subsubsection{3.1 进攻打法结构（RQ1） Offensive Play-Type Structure}\label{ux8fdbux653bux6253ux6cd5ux7ed3ux6784rq1-offensive-play-type-structure}}
+
+研究问题1（RQ1）旨在使用无监督学习的方法，识别样本中可重复的进攻打法结构，为后续比赛背景建模提供基础。在对十类篮球战术占比进行中心化对数比（CLR）变换后，本研究采用 Ward.D2、围绕中心点划分（Partitioning Around Medoids，PAM）与 K-means 的聚类方法，评估在 \(k = 2\text{-}6\) 的聚类解。综合重采样稳定性、内部区分度与最小簇样本量，选定 Ward.D2 的 \(k = 3\) 解：按比赛分组重采样的中位调整兰德指数（ARI）= 0.984、中位调整互信息（AMI）= 0.959，轮廓系数 0.548，三簇样本量分别为 656、72、74 条球队---场次（表 1、图 1）。\(k = 4,5\) 的轮廓系数（0.594、0.628）与中位 ARI（0.992、0.996）虽略高，但亚簇计数较少、代表性不足（最小簇降至 47 与 18 条），故未采纳。
+
+To address Research Question 1 (RQ1), we applied unsupervised learning to identify recurring offensive play-type structures within the sample, thereby providing a descriptive baseline for subsequent continuous-variable modeling. We applied a centered log-ratio (CLR) transformation to the ten play-type shares and compared Ward.D2, partitioning around medoids (PAM), and K-means (\emph{k} = 2--6). Based on resampling stability, cluster separation, and minimum cluster size, we selected the Ward.D2 solution at \emph{k} = 3: under game-level grouped resampling, it achieved a median adjusted Rand index (ARI) of 0.984, a median adjusted mutual information (AMI) of 0.959, and a silhouette coefficient of 0.548, yielding cluster sizes of \emph{n} = 656, 72, and 74 team-games (Table 1, Figure 1). Although \emph{k} = 4 and \emph{k} = 5 yielded slightly higher silhouette coefficients (0.594 and 0.628) and median ARI values (0.992 and 0.996), they were excluded because they produced sparse sub-clusters with insufficient sample sizes (minimum \emph{n} = 47 and 18).
+
+\textbf{表 1 三类打法画像（各簇战术占比均值，\%；n = 656 / 72 / 74）}
+
+\textbf{Table 1 Profiles of the three offensive clusters (cluster-mean play-type shares, \%; \emph{n} = 656 / 72 / 74)}
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+\textbf{Play Type} & \textbf{Balanced (\emph{n}=656)} & \textbf{No-Handoff (\emph{n}=72)} & \textbf{No-Post-Up (\emph{n}=74)} & \textbf{All (\emph{n}=802)} \\
+\midrule
+\endhead
+Spot-Up & 21.5 & 23.0 & 23.1 & 21.8 \\
+PnR Handler & 19.1 & 18.0 & 20.3 & 19.1 \\
+Transition & 15.1 & 15.7 & 16.5 & 15.3 \\
+Cut & 8.1 & 9.1 & 8.1 & 8.2 \\
+PnR Roll Man & 6.3 & 6.1 & 6.7 & 6.3 \\
+Putbacks & 5.8 & 6.2 & 5.9 & 5.8 \\
+Isolation & 5.4 & 5.7 & 5.4 & 5.4 \\
+Off-Screen & 3.8 & 4.2 & 3.1 & 3.8 \\
+Post-Up & 4.1 & 4.9 & \textbf{0.0} & 3.8 \\
+Handoff & 3.3 & \textbf{0.0} & 3.5 & 3.0 \\
+\textbf{Win\%} & \textbf{48.8} & \textbf{65.3} & \textbf{45.9} & \textbf{50.0} \\
+\bottomrule
+\end{longtable}
+
+注：表中为未归一化的原始回合战术占比均值（十类合计均值 92.4\%）；聚类前将十类占比逐行归一至 100\% 并执行 CLR 变换，再经 Ward.D2（k = 3）得到分簇。两处加粗 0.0 为结构值而非四舍五入：无手递手簇（\(n = 72\)）手递手恒为 0，无低位簇（\(n = 74\)）低位背打恒为 0。 挡拆（PnR）。
+
+Note: Values are unnormalized mean possession shares (ten-play-type sum = 92.4\%). Clusters were derived via Ward.D2 (\emph{k} = 3) after row-wise normalization to 100\% and CLR transformation. Values in bold (\textbf{0.0}) denote exact structural zeros rather than rounding: Handoff is identically 0 in the No-Handoff cluster (\emph{n} = 72), and Post-Up is identically 0 in the No-Post-Up cluster (\emph{n} = 74). PnR, pick-and-roll.
+
+\begin{center}
+\includegraphics[width=6.37778in,height=4.45694in]{media_paper_1229/media/image1.png}
+\end{center}
+图 1 三类打法画像：十类战术占比的簇均值，标注样本量与胜率。
+
+Figure 1 Profiles of the three offensive clusters: cluster-mean shares across the ten play types, with sample sizes and win rates annotated.
+
+三簇的差异主要体现为特定战术的有无。均衡簇（n=656）无单一战术结构性缺失（87.5\% 的场次十类均非零）；无手递手簇（n=72）的手递手占比恒为 0，无球端更依赖定点接球（23.0\%）与空切（9.1\%）；无低位簇（n=74）的低位背打占比恒为 0，回合更多由挡拆持球人（20.3\%）与转换（16.5\%）发起。其余四类战术（面框单打、无球掩护、挡拆顺下、二次进攻）的簇间差异均不超过 1.1 个百分点。CLR 变换对零值的处理使恒为 0 的战术在坐标空间中远离主体，因此该无监督聚类解刻画的是各支队伍战术占比的结构性差异，并未形成三种独立的战术哲学。因此，后续建模采用连续战术占比而非离散簇标签。
+
+簇归属对比赛胜负的预测能力接近随机（受试者工作特征曲线下面积 AUC = 0.532，精确率---召回率曲线下面积 AUPRC = 0.541；图 S1）。在同场双方簇别不同的配对样本中（表 A1），仅``均衡簇---无手递手簇''组差异显著（无手递手一方 42 胜 21 负，精确 \(p = 0.011\)，Holm \(p = 0.033\)）。按分差分桶复核（表 A2）显示，胜负双方手递手占比差仅在大分差场次（\(\geq 21\) 分）显著（\(- 1.32\) 个百分点（pp），\(p < 0.001\)），在接近场次（1--5 分）不显著（\(- 0.35\) pp，\(p = 0.226\)）。该分布与``落后方在大分差情境下增加手递手使用''的反向解释一致，不足以支持因果结论或战术干预依据。综上，RQ1 仅作为样本进攻结构的描述性画像，不进入后续推断。
+
+The three clusters differed mainly in the absence of specific play types. The Balanced cluster (\emph{n} = 656) showed no structural absence of any single play type, with 87.5\% of team-games having non-zero shares across all ten categories. The No-Handoff cluster (\emph{n} = 72) had identically zero Handoff shares and relied more heavily on off-ball Spot-Up (23.0\%) and Cut (9.1\%) plays, whereas the No-Post-Up cluster (\emph{n} = 74) had identically zero Post-Up shares and higher pick-and-roll (PnR) Ball Handler (20.3\%) and Transition (16.5\%) shares. Between-cluster differences across the remaining four play types (Isolation, Off-Screen, PnR Roll Man, and Putbacks) did not exceed 1.1 percentage points. Because the CLR transformation projects zero-share observations far from the interior of the simplex, the \emph{k} = 3 solution captures structural zeros rather than distinct offensive philosophies. Subsequent models therefore enter continuous play-type shares rather than discrete cluster indicators.
+
+Cluster membership discriminated game outcomes no better than chance (area under the receiver operating characteristic curve {[}AUC{]} = 0.532; area under the precision--recall curve {[}AUPRC{]} = 0.541; Figure S1). In cross-cluster matchups (Table A1), only Balanced vs. No-Handoff was significant (No-Handoff: 42--21; exact \emph{p} = 0.011, Holm-adjusted \emph{p} = 0.033). Stratified by score margin (Table A2), the winner--loser Handoff differential was statistically significant only in blowouts (≥21 points: −1.32 percentage points {[}pp{]}, \emph{p} \&lt; 0.001) and not in close games (1--5 points: −0.35 pp, \emph{p} = 0.226). This pattern is consistent with reverse causality---trailing teams increasing Handoff usage during large deficits---and does not support a causal effect of play-type selection. RQ1 therefore serves solely as a descriptive profile and is excluded from subsequent inference.
+
+\begin{center}
+\includegraphics[width=3.87826in,height=3.80013in]{media_paper_1229/media/image2.png}
+\end{center}
+图 S1 三类画像预测胜负的受试者工作特征（ROC）曲线（Ward.D2 AUC 0.532、K-means 0.537、PAM 0.508），接近随机
+
+Figure S1 Receiver operating characteristic (ROC) curves for predicting game outcomes from the three cluster profiles (Ward.D2 AUC = 0.532, K-means = 0.537, PAM = 0.508), performing near chance level.
+
+\hypertarget{ux8d5bux524dux9884ux6d4bux589eux91cfrq2-pre-game-incremental-predictive-value}{%
+\subsubsection{3.2 赛前预测增量（RQ2） Pre-Game Incremental Predictive Value}\label{ux8d5bux524dux9884ux6d4bux589eux91cfrq2-pre-game-incremental-predictive-value}}
+
+研究问题2（RQ2）检验了赛前进攻类型占比（总体或按终结位置细分）是否能预测比赛结果。主要模型采用 L2 逻辑回归，并通过滚动原点交叉验证（CV）进行评估（表 2、图 2）。模型训练从最初的161局开始，随后扩展到五个连续的测试轮次，共计240局。预测变量仅限于赛前信息：缩减后的胜率差（S，1个特征）、滞后进攻类型占比（A\_lag，10个特征）以及滞后分区战术占比（B\_lag，30个特征）。B\_lag与A\_lag使用相同的赛前历史数据，并将每种进攻类型按三个终结区域（篮下、中距离和三分）划分为绝对占比。
+
+To address Research Question 2 (RQ2), we tested whether pre-game play-type shares, either in aggregate or disaggregated by finishing zone, provide incremental predictive power for game outcomes. The primary specification was L2-regularized logistic regression, evaluated via rolling-origin cross-validation (CV; Table 2, Figure 2). Training began with the initial 161 games and expanded across five sequential test folds totaling 240 games. Predictors were restricted to pre-game information: a shrinkage-adjusted win-rate differential (\emph{S}, 1 feature), lagged play-type shares (\emph{A}\textsubscript{lag}, 10 features), and lagged play-type-by-zone shares (\emph{B}\textsubscript{lag}, 30 features). \emph{B}\textsubscript{lag} uses the same pre-game history as \emph{A}\textsubscript{lag} and decomposes each play type into absolute shares across three finishing zones (rim, mid-range, and three-point).
+
+\textbf{表 2 赛前预测性能（滚动起点、L2 逻辑回归）}
+
+\textbf{Table 2 Pre-game predictive performance (rolling-origin CV, L2-regularized logistic regression)}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule
+\textbf{Feature set} & \textbf{Features (\emph{p})} & \textbf{Fold AUC mean (SD)} & \textbf{AUC range} & \textbf{Pooled OOF AUC} & \textbf{ΔAUC vs \emph{S} (95\% CI)} \\
+\midrule
+\endhead
+\emph{S} (pre-game strength) & 1 & 0.807 (0.090) & 0.722--0.944 & 0.780 & Reference \\
+\emph{A}\textsubscript{lag} (lagged play types) & 10 & 0.727 (0.058) & 0.634--0.794 & 0.714 & −0.080 {[}−0.142, −0.024{]} \\
+\emph{B}\textsubscript{lag} (lagged play-type × zone) & 30 & 0.775 (0.078) & 0.677--0.895 & 0.774 & −0.033 {[}−0.077, +0.012{]} \\
+\emph{S} + \emph{A}\textsubscript{lag} & 11 & 0.782 (0.086) & 0.658--0.893 & 0.770 & −0.026 {[}−0.062, +0.008{]} \\
+\emph{S} + \emph{B}\textsubscript{lag} & 31 & 0.780 (0.095) & 0.662--0.927 & 0.754 & −0.028 {[}−0.067, +0.011{]} \\
+\emph{S} + \emph{A}\textsubscript{lag} + \emph{B}\textsubscript{lag} & 41 & 0.785 (0.087) & 0.677--0.919 & 0.776 & −0.022 {[}−0.059, +0.013{]} \\
+\bottomrule
+\end{longtable}
+
+注：\(\text{ΔAUC}\) 为五折配对差的均值，95\% 置信区间（CI）由 2,000 次配对 bootstrap 抽样估计。在 \(S\) 基础上加入战术特征的三组模型 \(\text{ΔAUC}\) 均为负且 95\% CI 均含 0。 SD，标准差；OOF，out-of-fold（折外）。
+
+Note: ΔAUC denotes the mean paired difference across the five folds, with 95\% confidence intervals (CIs) estimated from 2,000 paired bootstrap resamples. All three models augmenting \emph{S} with play-type features yield negative ΔAUC point estimates with 95\% CIs including zero. AUC, area under the receiver operating characteristic curve; CI, confidence interval; OOF, out-of-fold; SD, standard deviation.
+
+结果显示，S 单独的时间折 AUC 为 0.807；在 S 之上加入滞后战术占比或位置单元后，逐折 AUC 均未提升，三组增量 ΔAUC 全部为负且 95\% 区间跨 0（表 2）。这一结果在不同模型家族中均成立：在所有包含战术变量的特征集上，极端梯度提升（XGBoost）和随机森林（RF）的平均折叠AUC最高值分别为0.792和0.793，均低于S模型0.807的基准值（表A5）。无论是安慰剂检验（表 A3）还是 14 种设计变体（表 A4），均未产生接近 +0.05 阈值的增量。将 S 作为因变量、B\_lag 作为自变量进行回归分析，得到 R²=0.828（方差膨胀因子 VIF=5.82），证实了赛前战术与球队实力之间存在强烈的共线性。
+
+总体而言，赛前战术类型占比和区域分布在球队实力之外并未提供一致的增量预测价值。因此，研究问题3（RQ3）转向队内同一场比赛的框架，以考察单场比赛中战术分配的偏差是否与分差呈共变关系。
+
+\emph{S} alone achieved a mean fold AUC of 0.807. Adding lagged play-type shares or finishing-zone breakdowns did not improve fold-wise AUC; all three augmented models yielded negative ΔAUC estimates with 95\% CIs including zero (Table 2). This finding was robust across model families: across all feature sets containing play-type variables, extreme gradient boosting (XGBoost) and random forest (RF) peaked at mean fold AUCs of 0.792 and 0.793, both below the 0.807 baseline of \emph{S} (Table A5). Neither the placebo checks (Table A3) nor any of the 14 design variants (Table A4) produced an increment AUC approaching the +0.05 threshold. Regressing \emph{S} on \emph{B}\textsubscript{lag} yielded \emph{R}\textsuperscript{2} = 0.828 (variance inflation factor, VIF = 5.82), confirming strong collinearity between pre-game play-type profiles and team strength.
+
+Overall, pre-game play-type shares and finishing-zone breakdowns provided no consistent incremental predictive value beyond team strength. Research Question 3 (RQ3) therefore shifts to a within-team, same-game framework to examine whether single-game deviations in play-type allocation covary with point margin.
+
+\begin{center}
+\includegraphics[width=6.37778in,height=4.84792in]{media_paper_1229/media/image3.png}
+\end{center}
+图 2 RQ2 的设计与结果。（A）主模型 L2 在四个赛前特征集上的逐折 AUC；（B）滚动起点设计：扩张训练窗（蓝）与留出测试窗（红），右列为各折测试场数；（C）四组配对 ΔAUC 与 95\% bootstrap 区间，四组区间全部跨 0。
+
+Figure 2 Design and results of RQ2. (A) Fold-wise AUC of the primary L2-regularized model across four pre-game feature sets; (B) rolling-origin design showing expanding training windows (blue), hold-out test windows (red), and per-fold test game counts on the right; (C) four paired ΔAUC estimates with 95\% bootstrap CIs, all including zero.
+
+\hypertarget{ux961fux5185ux6218ux672fux914dux7f6eux4e0eux5206ux5deerq3-within-team-play-type-allocation-and-point-margin}{%
+\subsubsection{3.3 队内战术配置与分差（RQ3） Within-Team Play-Type Allocation and Point Margin}\label{ux961fux5185ux6218ux672fux914dux7f6eux4e0eux5206ux5deerq3-within-team-play-type-allocation-and-point-margin}}
+
+\hypertarget{ux6548ux5e94ux91cfux7684ux5b9aux4e49-definition-of-the-contrast-estimand}{%
+\paragraph{3.3.1 效应量的定义 Definition of the Contrast Estimand}\label{ux6548ux5e94ux91cfux7684ux5b9aux4e49-definition-of-the-contrast-estimand}}
+
+RQ3 的结局指标为球队视角的单场分差。核心自变量为队内标准化战术占比差：在每场比赛中，计算``本队 − 对手''的战术占比差，减去该队的赛季均值，再除以该队的队内标准差。系数因此衡量同一支球队在某类战术上的使用较其赛季均值高出 1 个队内标准差时，分差的预期变化。由于十类战术占比之和恒为 100\%，估计时舍去二次进攻作为参照类（原始 \(\delta = 0\)）。为避免结果依赖于所舍去的参照类，本研究报告各类战术相对其余九类平均水平的效应（\(\delta^{*}\)，即 1/9 对比）。
+
+原始 \(\delta\) 与 \(\delta^{*}\) 在部分战术上给出不同估计值。例如，挡拆持球人由 \(\delta = - 0.24\)（95\% 可信区间（CrI）含 0）变为 \(\delta^{*} = - 1.09\)（不含 0），无球掩护由 \(\delta = - 0.05\)（含 0）变为 \(\delta^{*} = - 0.88\)（不含 0）。由于 \(\delta^{*}\) 不受参照类选择影响且符合成分数据的相对结构，后续所有结果均以 \(\delta^{*}\) 作为主口径进行解读。
+
+The outcome in RQ3 is single-game point margin from the team's perspective. The primary predictors are within-team standardized play-type differentials: for each game, we computed the team-minus-opponent share difference, subtracted the team's season mean, and divided by its within-team standard deviation (SD). Each coefficient therefore measures the expected change in point margin associated with a 1 within-team SD increase in a play type relative to the team's season average. Because the ten shares sum to 100\%, Putbacks was omitted as the reference category during estimation (raw \emph{δ} = 0). To ensure invariance to the choice of omitted reference category, we report each play type's contrast relative to the average of the other nine (\emph{δ}\textsuperscript{*}, the 1/9 contrast estimand).
+
+Raw \emph{δ} and \emph{δ}\textsuperscript{*} yield materially different estimates for several play types. For example, PnR Ball Handler shifts from \emph{δ} = −0.24 (95\% credible interval {[}CrI{]} includes zero) to \emph{δ}\textsuperscript{*} = −1.09 (95\% CrI excludes zero), and Off-Screen shifts from \emph{δ} = −0.05 (includes zero) to \emph{δ}\textsuperscript{*} = −0.88 (excludes zero). Because \emph{δ}\textsuperscript{*} is invariant to reference-category choice and aligns with the relative geometry of compositional data, it serves as the primary estimand for all subsequent interpretations.
+
+\hypertarget{ux6218ux672fux5360ux6bd4ux7684ux4e3bux6548ux5e94-main-effects-of-play-type-shares}{%
+\paragraph{3.3.2 战术占比的主效应 Main Effects of Play-Type Shares}\label{ux6218ux672fux5360ux6bd4ux7684ux4e3bux6548ux5e94-main-effects-of-play-type-shares}}
+
+控制双方球队身份、主客场与赛前实力后，9 个独立估计的 δ* 中 4 项的 95\% 可信区间不含 0（空切、面框单打、无球掩护、挡拆持球人）；二次进攻由其余九类反推，合计 5 类区间不含 0（表 3、图 3A）。空切 +1.77 {[}1.18, 2.35{]}、面框单打 +0.64 {[}0.09, 1.20{]} 为正，无球掩护 −0.88 {[}−1.47, −0.26{]}、挡拆持球人 −1.09 {[}−1.84, −0.35{]}、二次进攻 −0.82 {[}−1.49, −0.16{]} 为负。
+
+After controlling for both teams' identities, home/away status, and pre-game strength, four of the nine independently estimated δ* parameters had 95\% credible intervals excluding zero (Cut, Isolation, Off-Screen, and PnR Ball Handler); with Putbacks derived from the remaining nine categories, a total of five play types had intervals excluding zero (Table 3, Figure 3A). Cut (+1.77 {[}1.18, 2.35{]}) and Isolation (+0.64 {[}0.09, 1.20{]}) were positive, whereas Off-Screen (−0.88 {[}−1.47, −0.26{]}), PnR Ball Handler (−1.09 {[}−1.84, −0.35{]}), and Putbacks (−0.82 {[}−1.49, −0.16{]}) were negative.
+
+\textbf{表 3 十类战术占比对分差的后验 1/9 对比 δ*（分/队内标准差（SD），完整模型）}
+
+\textbf{Table 3 Posterior 1/9 contrasts \emph{δ}\textsuperscript{*} of the ten play-type shares on point margin (points per within-team SD, full model)}
+
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule
+\textbf{Play Type} & \textbf{Posterior mean} & \textbf{95\% CrI} & \textbf{points/pp} & \textbf{1 SD (pp)} & \textbf{\emph{P}(direction)} & \textbf{CrI excludes 0} \\
+\midrule
+\endhead
+Cut & \textbf{+1.77} & {[}+1.18, +2.35{]} & +0.486 & 3.6 & 1.000 & \textbf{Yes} \\
+Isolation & \textbf{+0.64} & {[}+0.09, +1.20{]} & +0.202 & 3.2 & 0.989 & \textbf{Yes} \\
+PnR Roll Man & +0.52 & {[}−0.05, +1.09{]} & +0.169 & 3.1 & 0.962 & No \\
+Spot-Up & +0.36 & {[}−0.41, +1.14{]} & +0.059 & 6.0 & 0.817 & No \\
+Transition & +0.15 & {[}−0.43, +0.72{]} & +0.032 & 4.6 & 0.690 & No \\
+Handoff & −0.24 & {[}−0.88, +0.39{]} & −0.108 & 2.2 & 0.768 & No \\
+Post-Up & −0.39 & {[}−1.00, +0.22{]} & −0.132 & 3.0 & 0.901 & No \\
+Putbacks & \textbf{−0.82} & {[}−1.49, −0.16{]} & −0.292 & 2.8 & 0.993 & \textbf{Yes} \\
+Off-Screen & \textbf{−0.88} & {[}−1.47, −0.26{]} & −0.361 & 2.4 & 0.997 & \textbf{Yes} \\
+PnR Handler & \textbf{−1.09} & {[}−1.84, −0.35{]} & −0.179 & 6.1 & 0.997 & \textbf{Yes} \\
+\bottomrule
+\end{longtable}
+
+注：δ* 为某战术相对其余九类平均配置的偏离，单位为分/队内 SD。十行之和为 0，故不存在零值行；估计时二次进攻为参照（原始 δ 锚定为 0），其 δ* 由其余九类反推、无独立区间。"分/百分点"为同一后验除以该战术自身队内 SD 的结果，不可跨战术比较，也不能读作单独调高某类占比 1 pp。P(方向) 为 P(δ*\textgreater0) 与 P(δ*\textless0) 中较大者。
+
+Note: \emph{δ}\textsuperscript{*} represents a play type's deviation from the mean of the other nine categories, in points per within-team SD. The ten rows sum to zero, so no row is identically zero; Putbacks serves as the reference category in estimation (raw \emph{δ} anchored at 0), so its \emph{δ}\textsuperscript{*} is back-derived from the other nine and has no independent interval. "points/pp" rescales the same posterior by that play type's own within-team SD: it is neither comparable across play types nor interpretable as raising one share by 1 pp in isolation. \emph{P}(direction) is the larger of P(δ*\textgreater0) and P(δ*\textless0).
+
+\begin{center}
+\includegraphics[width=6.37778in,height=2.73056in]{media_paper_1229/media/image4.png}
+\end{center}
+图 3 RQ3 主结果。（A）十类战术占比的 1/9 对比 δ*（分/队内 SD），红蓝仅当 95\% CrI 不含 0；二次进攻为参照类，其值由其余九类反推、无独立区间，用空心菱形标注。（B）战术×位置的 mix 效应，相对该战术自身三区平均，加粗表示 95\% CrI 不含 0；三分列为参照区，逐行由 −(篮下 + 中距) 推得，非独立估计。
+
+Figure 3 Main results of RQ3. (A) Posterior 1/9 contrasts \emph{δ}\textsuperscript{*} for the ten play-type shares (points per within-team SD), colored red/blue only when the 95\% CrI excludes zero; Putbacks serves as the reference category, with its value back calculated from the other nine without an independent interval and marked with an open diamond. (B) Play-type × finishing-zone composition effects relative to each play type's three-zone mean, with values in bold indicating 95\% CrIs excluding zero; the three-point column is the reference zone, derived row-wise as −(rim + mid-range) rather than independently estimated.
+
+\hypertarget{ux6218ux672fux4f4dux7f6eux7684ux6548ux5e94-play-type-by-zone-effects}{%
+\paragraph{3.3.3 战术×位置的效应 Play-Type-by-Zone Effects}\label{ux6218ux672fux4f4dux7f6eux7684ux6548ux5e94-play-type-by-zone-effects}}
+
+在战术占比模型中加入终结区域配比（篮下、中距、三分）后，30 个战术×位置单元中有 6 个的 95\% CrI 不含 0，其余 24 个均包含 0（表 4、图 3B）。这 6 个单元包含 4 个自由估计项（转换进攻×篮下、转换进攻×中距、低位背打×中距、挡拆顺下×篮下）和 2 个三分参照区推导项（手递手×三分、挡拆顺下×三分，由同战术三区之和为 0 的约束导出）。
+
+After adding finishing-zone proportions (rim, mid-range, and three-point) to the play-type share model, 6 of the 30 play-type × zone cells had 95\% CrIs excluding zero, while the remaining 24 included zero (Table 4, Figure 3B). These 6 cells comprised 4 freely estimated terms (Transition × rim, Transition × mid-range, Post-Up × mid-range, and PnR Roll Man × rim) and 2 derived three-point reference-zone terms (Handoff × three-point and PnR Roll Man × three-point, obtained from the zero-sum constraint across the three zones within each play type).
+
+\textbf{表 4 战术×位置效应中 95\% CrI 不含 0 的单元（相对该战术三区平均；分/队内 SD）}
+
+\textbf{Table 4 Play-type × zone cells whose 95\% CrI excludes zero (relative to each play type's three-zone mean; points per within-team SD)}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule
+\textbf{Play Type} & \textbf{Zone} & \textbf{vs. 3-zone mean} & \textbf{95\% CrI} \\
+\midrule
+\endhead
+Transition & rim & +1.07 & {[}+0.59, +1.57{]} \\
+Transition & mid-range & −1.05 & {[}−1.54, −0.56{]} \\
+Post-Up & mid-range & −0.52 & {[}−0.99, −0.06{]} \\
+Handoff & three-point† & +0.43 & {[}+0.08, +0.78{]} \\
+PnR Roll Man & rim & +0.48 & {[}+0.02, +0.94{]} \\
+PnR Roll Man & three-point† & −0.48 & {[}−0.94, −0.07{]} \\
+\bottomrule
+\end{longtable}
+
+注：30 个战术×位置单元中仅 6 个的 95\% CrI 不含 0，其余 24 个跨 0、不作解读。每战术三格之和为 0，单格只能读作相对该战术三区平均的偏离，比较同战术两格之差得到所需对比。† 三分参照区：ζ(三分) = −(ζ\_篮下 + ζ\_中距)，非独立估计，区间为一阶近似，其"不含 0"不作独立结论。
+
+Note: Only 6 of the 30 play-type × zone cells had 95\% CrIs excluding zero; the remaining 24 included zero and are not interpreted. Because the three zone cells within each play type sum to zero, each cell should be interpreted only as a deviation from that play type's three-zone mean; pairwise zone contrasts are obtained as differences between cells within the same play type. † Three-point reference zone: \emph{ζ}(three-point) = −(\emph{ζ}(rim) + \emph{ζ}(mid-range)); this term is not independently estimated, its interval is a first-order approximation, and an interval excluding zero should not be treated as an independent finding.
+
+具体来看，转换进攻的篮下（+1.07）与中距（−1.05）相差 2.12 分，区域分化幅度最大；挡拆顺下表现为篮下（+0.48）高于三分（−0.48）；手递手的三分（+0.43）呈正向关联；低位背打的中距（−0.52）呈负向关联。
+
+Specifically, in Transition, rim (+1.07) and mid-range (−1.05) differed by 2.12 points, representing the largest within-play-type zone divergence; for PnR Roll Man, rim finishes (+0.48) showed a higher association than three-point finishes (−0.48); Handoff three-point finishes (+0.43) exhibited a positive association; and Post-Up mid-range finishes (−0.52) exhibited a negative association.
+
+\hypertarget{ux6a21ux578bux62dfux5408ux4e0eux7a33ux5065ux6027-model-fit-and-robustness}{%
+\paragraph{3.3.4 模型拟合与稳健性 Model Fit and Robustness}\label{ux6a21ux578bux62dfux5408ux4e0eux7a33ux5065ux6027-model-fit-and-robustness}}
+
+仅含十类战术占比的模型（下称仅占比模型）后验 R² = 0.587、残差 SD = 11.14 分；在此基础上加入终结区域配比（下称完整模型）后，R² = 0.61（95\% CrI 0.57--0.65），残差 SD 降至 10.81 分。两模型的 WAIC 从 6158.7 降至 6123.8（Δ = −34.9），表明完整模型的预测拟合更优（表 A7）；R² 与残差 SD 只作拟合描述，模型比较的主要证据来自 WAIC。
+
+为检验完整模型的样本外表现，将赛季按赛程划分为前半季与后半季，分别重估 Δ（图 4）。空切（前半季 +1.76、后半季 +1.59）与挡拆持球人（前半季 −1.65、后半季 −1.31）的方向与量级在两半均稳定，为最可靠的发现；面框单打（+1.30 → −0.08）、挡拆顺下（−0.25 → +0.76）、低位背打（+0.31 → −1.14）出现方向翻转，无球掩护（−0.71 → −0.14）同号但两半均不显著。编码方式、先验尺度与球队效应规格的敏感性检验见表 A8。在 4 种球队效应规格与 3 种 δ 先验标准差共 7 种设定下，两项系数的方向与显著性均不变。
+
+The share-only model (comprising the ten play-type shares) achieved a posterior \(R^{2}\) of 0.587 and a residual SD of 11.14 points. Adding finishing-zone proportions (hereafter, the full model) increased \(R^{2}\) to 0.61 (95\% CrI: 0.57--0.65) and reduced the residual SD to 10.81 points. Between the two models, the widely applicable information criterion (WAIC) decreased from 6158.7 to 6123.8 (\(\Delta = - 34.9\)), indicating superior predictive fit for the full model (Table A7). \(R^{2}\) and residual SD serve solely as descriptive summaries of model fit, whereas WAIC provides the primary evidence for model comparison.
+
+To assess parameter stability over time, the season was split by schedule into first and second halves, and \emph{δ}\textsuperscript{*} was re-estimated separately (Figure 4). Cut (+1.76 in the first half, +1.59 in the second half) and PnR Ball Handler (−1.65 in the first half, −1.31 in the second half) remained stable in both sign and magnitude across both halves, representing the most robust findings. Isolation (+1.30 → −0.08), PnR Roll Man (−0.25 → +0.76), and Post-Up (+0.31 → −1.14) exhibited sign reversals, whereas Off-Screen (−0.71 → −0.14) retained the same sign but its 95\% CrI included zero in both halves. Sensitivity checks across coding schemes, prior scales, and team-effect specifications are reported in Table A8. Across all seven specifications---four team-effect specifications and three prior SDs for \(\delta\)---both the signs and the 95\% CrI exclusions of zero for these two primary effects remained unchanged.
+
+\begin{center}
+\includegraphics[width=6.37778in,height=5.14861in]{media_paper_1229/media/image5.png}
+\end{center}
+图 4 RQ3 的稳定性与样本外检验。（A）十类战术 δ* 的全样本、前半季与后半季估计，虚线连接符号翻转的行；（B）八种切分的样本外 R²，虚线为全模型样本内拟合值 0.61；（C）ζ 的三区估计（篮下、中距、三分），三分区为参照、由 −(篮下 + 中距) 推得，属隐含值；30 个格中 20 个为独立估计，两半同号 10/20、r = 0.27。
+
+Figure 4 Temporal stability and out-of-sample evaluation for RQ3. (A) Full-sample, first-half, and second-half \emph{δ}\textsuperscript{*} estimates across the ten play types, with dashed lines connecting rows that exhibit sign reversals; (B) out-of-sample \emph{R}\textsuperscript{2} across eight validation splits, with the vertical dashed line marking the full-model in-sample fit (0.61); (C) three-zone \emph{ζ} estimates (rim, mid-range, and implied reference three-point derived as −(rim + mid-range)); among the 20 independently estimated cells out of 30, 10/20 retained the same sign across halves (\emph{r} = 0.27).
+
+\hypertarget{ux5206ux98ceux683cux5206ux5c42ux5206ux6790-style-stratified-analysis}{%
+\paragraph{3.3.5 分风格分层分析 Style-Stratified Analysis}\label{ux5206ux98ceux683cux5206ux5c42ux5206ux6790-style-stratified-analysis}}
+
+为检验战术效应的方向是否随球队打法风格变化，本节按主导战术将球队划分为三类风格组（挡拆驱动、无球联动、转换单打；分组口径与 3.3.6 节一致），并在各组内分别重估队内对比系数 \(\delta^{*}\)。三组的基线特征见表 5，场均净胜分介于 −3.16 至 +3.15 分。各组回归在变量框架上沿用主模型设定，但采用未施加收缩先验的普通最小二乘（OLS）进行估计。由于分层后每组仅含 6--7 个球队聚类而待估参数超过 20 个
+
+To examine whether the direction of play-type effects varies across offensive styles, teams were classified into three style groups according to their dominant play types (PnR-driven, Off-ball, and Transition-iso; using the same classification scheme applied in Section 3.3.6), and the within-team contrast coefficients \(\delta^{*}\) were re-estimated within each group. Baseline characteristics of the three groups are summarized in Table 5, with average net margins ranging from −3.16 to +3.15 points. Each group-specific regression retained the primary variable framework, but wasimated via unpenalized ordinary least squares (OLS). Because stratification leaves only 6--7 team clusters per group to estimate over 20 parameters without shrinkage, the resulting confidence intervals are substantially wider than those from the primary Bayesian model; accordingly, this subsection is positioned as a supplementary check on directional stability.
+
+\textbf{表 5 三组的基线数据}
+
+\textbf{Table 5 Baseline characteristics of the three style groups}
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+\textbf{Style} & \textbf{Teams} & \textbf{Team-games} & \textbf{Win\%} & \textbf{Net margin} \\
+\midrule
+\endhead
+PnR-driven & 7 & 284 & 58.8\% & +3.15 \\
+Off-ball & 7 & 279 & 47.7\% & −0.50 \\
+Transition-iso & 6 & 239 & 42.3\% & −3.16 \\
+\bottomrule
+\end{longtable}
+
+注：场次按球队---场次计（每场两条）。
+
+Note: Sample sizes are reported as team-games (two observations per game).
+
+\textbf{表 6 分风格的战术效应 δ*（分/队内 SD；** = 95\% CI 不含 0）}
+
+\textbf{Table 6 Play-type effects \emph{δ}\textsuperscript{*} by style group (points per within-team SD; ** = 95\% CI excludes zero)}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule
+\textbf{Play Type} & \textbf{PnR-driven} & \textbf{Off-ball} & \textbf{Transition-iso} \\
+\midrule
+\endhead
+Cut & +3.48** & +1.25 & +3.33** \\
+Isolation & +0.85 & +1.58** & +1.31** \\
+PnR Roll Man & +1.68 & +0.56 & −1.19 \\
+Spot-Up & +1.08 & −1.62 & −0.92 \\
+Transition & −0.10 & −0.24 & −0.20 \\
+Handoff & −1.56** & +0.25 & +1.17 \\
+Post-Up & −1.58 & +1.00 & −0.35 \\
+Putbacks & −1.36 & +0.61 & +0.64 \\
+Off-Screen & −1.47** & +0.37 & −0.59 \\
+PnR Handler & −1.01 & −3.77** & −3.19** \\
+\bottomrule
+\end{longtable}
+
+注：每组 6--7 队、239--284 条球队---场次；聚类数仅 6--7 个，区间偏宽。二次进攻在估计时仍为参照类，此处为 1/9 对比的反推值。
+
+Note: Each group comprises 6--7 teams and 239--284 team-games; with only 6--7 team clusters, confidence intervals are wide. Putbacks remains the reference category in estimation, and the reported values are derived from the 1/9 contrasts.
+
+\begin{center}
+\includegraphics[width=6.37778in,height=2.55903in]{media_paper_1229/media/image6.png}
+\end{center}
+图 5 RQ3.1 分风格的战术效应 δ*，三种风格各一个点（填色 = 区间不含 0，空心 = 跨 0），95\% CI。
+
+Figure 5 Style-stratified play-type effects \emph{δ}\textsuperscript{*} (Section 3.3.5), showing point estimates and 95\% CIs by style group (filled = interval excludes zero, open = interval includes zero).
+
+\begin{center}
+\includegraphics[width=6.37778in,height=4.20972in]{media_paper_1229/media/image7.png}
+\end{center}
+图 6 RQ3.1 分风格的战术×位置效应：篮下、中距、三分（参照区，逐行由 −(篮下 + 中距) 推得）。三区三风格共 90 个点，多数跨 0。
+
+Figure 6 Style-stratified play-type × zone effects (Section 3.3.5) across rim, mid-range, and three-point (reference zone, derived row-wise as −(rim + mid-range)). Across 90 cells (3 zones × 3 styles × 10 play types), most 95\% CIs include zero.
+
+分风格回归结果（表 6）表明，表 3 全样本中的两项核心发现在三类风格组中均保持方向一致：空切在三组下均为正效应（两组为 +3.48、+3.33 且 95\% CI 不含 0，无球联动组为 +1.25 且 95\% CI 含 0；全样本为 +1.77），挡拆持球人在三组下均为负效应（−1.01、−3.19、−3.77，后两组 95\% CI 不含 0；全样本为 −1.09）。相比之下，转换进攻在三组下均接近于零（−0.1 至 −0.2，95\% CI 均含 0），而其余七类战术在不同风格组间均出现符号反转，例如手递手（挡拆驱动组 −1.56，转换单打组 +1.17）、低位背打（−1.58 至 +1.00）与挡拆顺下（+1.68 至 −1.19）。
+
+The style-stratified regression results (Table 6) show that the two primary full-sample effects (Table 3) remained directionally consistent across all three style groups: Cut was consistently positive (+3.48 and +3.33 with 95\% CIs excluding zero; +1.25 in the Off-ball group with 95\% CI including zero; full sample: +1.77), and PnR Ball Handler was consistently negative (−1.01, −3.19, and −3.77, with the latter two 95\% CIs excluding zero; full sample: −1.09). By contrast, Transition remained close to zero across all three groups (−0.1 to −0.2, all 95\% CIs including zero), whereas the remaining seven play types exhibited sign reversals across style groups, including Handoff (−1.56 in the PnR-driven group vs. +1.17 in the Transition-iso group), Post-Up (−1.58 to +1.00), and PnR Roll Man (+1.68 to −1.19).
+
+\hypertarget{ux6218ux672fux9762ux677f-tactical-decision-support-dashboard}{%
+\paragraph{3.3.6 战术面板 Tactical Decision-Support Dashboard}\label{ux6218ux672fux9762ux677f-tactical-decision-support-dashboard}}
+
+RQ3.1 的三族标签同时作为应用层的输入。战术面板将三族画像、风格对位战绩与 3.3.3 的位置效应整合为临场查看界面：选择两支球队与当前分差，输出 4--5 张建议卡，每张卡附证据来源、样本量与"关联非因果"提示。面板为转化示意，卡片排序采用启发式权重（画像 45\%、关联 25\%、对位 15\%、情境 15\%）。
+
+The three style labels from Section 3.3.5 (RQ3.1) also serve as inputs to the application layer. The tactical dashboard integrates the three style profiles, style-matchup records, and the finishing-zone effects from Section 3.3.3 into an in-game decision-support interface: given two selected teams and the current score margin, it outputs 4--5 recommendation cards, each accompanied by its evidence source, sample size, and an "association, not causation" disclaimer. The dashboard is intended as an applied proof-of-concept demonstration, with card ranking based on heuristic weights (profile 45\%, association 25\%, matchup 15\%, and situational context 15\%).
+
+\hypertarget{ux8ba8ux8bba-discussion}{%
+\subsection{讨论 Discussion}\label{ux8ba8ux8bba-discussion}}
+
+\hypertarget{ux4e09ux9879ux7ed3ux679cux7684ux5408ux5e76ux89e3ux8bfb-integrated-interpretation-of-the-three-findings}{%
+\subsubsection{4.1 三项结果的合并解读 Integrated Interpretation of the Three Findings}\label{ux4e09ux9879ux7ed3ux679cux7684ux5408ux5e76ux89e3ux8bfb-integrated-interpretation-of-the-three-findings}}
+
+聚类分析所得的 Ward.D2（\(k = 3\)）分型具有高稳定性（中位 ARI = 0.984），但该分型不能区分比赛胜负（AUC = 0.532）。在赛前预测检验中，于赛前实力 \(S\) 基础上加入滞后战术特征后，滚动起点交叉验证的 \(\text{ΔAUC}\) 为 \(- 0.022\) 至 \(- 0.028\)，95\% 区间均包含 0。回归诊断显示，30 项滞后战术×位置特征解释了 \(S\) 82.8\% 的方差（\(\text{VIF}\left( S \right) = 5.82\)）。\textbf{因此，赛前战术占比包含的胜负信息与球队实力高度重叠，在控制实力后未能提升赛前预测表现。}
+
+The Ward.D2 (\emph{k} = 3) clustering solution demonstrated high stability (median ARI = 0.984), yet cluster membership did not discriminate game outcomes (AUC = 0.532). In the pre-game prediction evaluation, adding lagged play-type features to pre-game strength \emph{S} yielded rolling-origin cross-validation ΔAUC values between −0.022 and −0.028, all with 95\% CIs including zero. Regression diagnostics showed that the 30 lagged play-type × zone features explained 82.8\% of the variance in \emph{S} (VIF\emph{\textsubscript{S}} = 5.82). Thus, the outcome-relevant information carried by pre-game play-type shares overlaps heavily with team strength and fails to improve pre-game predictive performance once strength is controlled for.
+
+在同场队内模型中，战术配置与单场分差存在明显关联（完整模型后验 \(R^{2} = 0.61\)，后半季样本外 \(R^{2} = 0.474\)）。按前半季与后半季分别重估后，仅空切（\(\delta^{*} = + 1.77\)）与挡拆持球人（\(\delta^{*} = - 1.09\)）的方向和量级保持一致。面框单打（\(+ 0.64\)）、无球掩护（\(- 0.88\)）与二次进攻（\(- 0.82\)）在全样本中 95\% CrI 不含 0，但在半季拆分中出现符号反转或存在机制混杂。
+
+In the same-game within-team model, play-type allocation was substantially associated with single-game point margin (full-model posterior \emph{R}\textsuperscript{2} = 0.61; second-half out-of-sample \emph{R}\textsuperscript{2} = 0.474). When re-estimated separately on the first and second halves of the season, only Cut (\emph{δ}\textsuperscript{*} = +1.77) and PnR Ball Handler (\emph{δ}\textsuperscript{*} = −1.09) remained consistent in both direction and magnitude. Isolation (+0.64), Off-Screen (−0.88), and Putbacks (−0.82) had 95\% CrIs excluding zero in the full sample, but exhibited sign reversals across half-season splits or potential mechanistic confounding.
+
+在战术×位置层面，转换进攻的篮下终结（\(+ 1.07\)）高于中距离（\(- 1.05\)），挡拆顺下的篮下终结（\(+ 0.48\)）高于外弹三分（\(- 0.48\)），低位背打的中距离（\(- 0.52\)）为负，手递手的正向效应集中在三分区域（\(+ 0.43\)）。战术占比与终结区域两层结果一致表明，篮下与三分终结与正分差相关，中距离终结与负分差相关。
+
+At the play-type × zone level, Transition finishing at the rim (+1.07) was associated with a substantially higher point margin than mid-range finishes (−1.05), PnR Roll Man finishing at the rim (+0.48) exceeded pop-out three-point shots (−0.48), Post-Up mid-range (−0.52) was negative, and the positive association of Handoff was concentrated in the three-point zone (+0.43). Taken together, both the play-type share and finishing-zone layers consistently indicate that rim and three-point finishes are associated with positive point margins, whereas mid-range finishes are associated with negative margins.
+
+\hypertarget{ux673aux5236ux5206ux6790ux4e0eux7adeux4e89ux6027ux89e3ux91ca-mechanisms-and-competing-explanations}{%
+\subsubsection{4.2 机制分析与竞争性解释 Mechanisms and Competing Explanations}\label{ux673aux5236ux5206ux6790ux4e0eux7adeux4e89ux6027ux89e3ux91ca-mechanisms-and-competing-explanations}}
+
+部分同场回归系数存在非因果解释。挡拆持球人的负系数（\(- 1.09\)）可能由比分落后引起：落后球队在追分阶段会增加持球挡拆以获取三分或罚球机会，导致该战术占比与负分差同时升高。二次进攻的负系数（\(- 0.82\)）与首次进攻失败直接绑定：二次进攻以首次投篮不中为前提，占比高本身反映首次终结效率低。无球掩护的负系数（\(- 0.88\)）可能反映该战术多用于节奏偏慢的阵地战，或受制于防守方的换防策略；现有数据无法区分这两种原因。面框单打（\(+ 0.64\)）在前后半季符号反转，该系数可能反映核心得分手的出场状态，而非单纯的战术选择效应。
+
+Several same-game regression coefficients are open to non-causal explanations. The negative coefficient for PnR Ball Handler (−1.09) may be driven by trailing score states: teams playing from behind increase ball-handler pick-and-rolls to generate three-point or free-throw opportunities, causing higher PnR Ball Handler usage to co-occur with larger scoring deficits. The negative coefficient for Putbacks (−0.82) is directly tied to missed initial shots: because putbacks presuppose an unsuccessful first attempt, a higher share inherently reflects lower initial finishing efficiency. The negative coefficient for Off-Screen (−0.88) may reflect its heavier use in slower-paced half-court possessions or vulnerability to defensive switching; the current data cannot distinguish between these two mechanisms. Isolation (+0.64) reversed sign between the first and second halves of the season, suggesting that the coefficient may capture the availability and form of primary scorers rather than a pure play-type selection effect.
+
+赛前战术特征在 RQ2 中未提供预测增量，原因有三点。第一，赛前战术占比与球队实力 \(S\) 高度共线，两者携带的胜负信息重合。第二，赛季累计频率仅反映球队的常规打法，不包含针对本场对手的临场调整。第三，单场分差的标准差约为 17.4 分，而单类战术偏离 1 个标准差对应的分差变化仅为 1--2 分，较小的效应在赛前滞后特征中被单场波动进一步稀释。
+
+Three factors explain why pre-game play-type features provided no incremental predictive value in RQ2. First, pre-game play-type shares are highly collinear with team strength \emph{S}, meaning both carry overlapping outcome-relevant information. Second, cumulative season frequencies reflect a team's baseline tendencies rather than game-specific tactical adjustments tailored to the upcoming opponent. Third, the standard deviation of single-game point margin is approximately 17.4 points, whereas a 1-SD deviation in a single play type corresponds to only 1--2 points in margin; this modest effect is further diluted by single-game variance in lagged pre-game features.
+
+\hypertarget{ux4e0eux65e2ux6709ux7814ux7a76ux7684ux6bd4ux8f83-comparison-with-prior-literature}{%
+\subsubsection{4.3 与既有研究的比较 Comparison with Prior Literature}\label{ux4e0eux65e2ux6709ux7814ux7a76ux7684ux6bd4ux8f83-comparison-with-prior-literature}}
+
+上述结果与近年的篮球战术研究相互印证。球队战术使用随能力系统性变化、且执行效率高于使用频率的结论，与 García-Rubio 等（2025）对美国职业篮球联赛（NBA）及 Alonso-Pérez-Chao 等（2025）对欧洲六联赛的观察一致；战术占比在实力之上的预测增量有限，也与 Migliorati（2021）的发现同向。与 Dong 等（2026）对中国男子篮球职业联赛（CBA）的 play-type 聚类相比，本研究改用占比口径并纳入战术×位置结构，同时补充了胜负预测与队内识别。相比 Liang 等（2025）的 CBA 主场效应研究，本研究采用不依赖参照类的 1/9 成分对比替代频次计数，并在模型中控制了回合数偏置项（offset）与对手强度。本研究将战术占比、终结区域、滚动时间验证与队内模型置于同一框架，明确了赛前预测与同场关联的定量差异。
+
+These findings corroborate recent research on basketball offensive play types. The observation that play-type usage varies systematically with team ability---and that execution efficiency matters more than usage frequency---aligns with García-Rubio et al. (2025) in the National Basketball Association (NBA) and Alonso-Pérez-Chao et al. (2025) across six European leagues; the limited incremental predictive value of play-type shares beyond team strength is also consistent with Migliorati (2021). Compared with Dong et al.'s (2025) play-type clustering in the Chinese Basketball Association (CBA), the present study adopts compositional shares, incorporates play-type × zone structure, and adds outcome prediction and within-team identification. Relative to Liang et al.'s (2025) study of home-court advantage in the CBA, we replace raw frequency counts with reference-invariant 1/9 compositional contrasts while controlling for possession offsets and opponent strength. By integrating play-type shares, finishing zones, rolling temporal validation, and within-team modeling within a unified framework, this study clarifies the quantitative distinction between pre-game prediction and same-game association.
+
+\hypertarget{ux5c40ux9650-limitations}{%
+\subsubsection{4.4 局限 Limitations}\label{ux5c40ux9650-limitations}}
+
+第一，相关不等于因果。战术与比分在同一场比赛中同时形成，无法区分"战术影响比分"与"比分状态改变战术"，落后方更依赖持球挡拆即为典型反向通道。第二，同场模型不能直接用于赛前预测。RQ3 使用比赛实际发生的战术数据，而赛前决策只能依赖滞后历史信息。第三，样本仅含单赛季，不宜外推为跨赛季规律。第四，子样本量限制了细分参数的估计精度。在分半季与分风格检验中，除空切与挡拆持球人外，其余战术主效应及战术×位置单格系数的后验区间较宽且存在波动，需在多赛季样本中进一步检验。
+
+First, association does not imply causation. Because play types and score margins are determined simultaneously within the same game, it is impossible to separate "play-type selection affecting the score" from "score state altering play-type selection," as exemplified by trailing teams relying more heavily on PnR Ball Handler possessions. Second, same-game models cannot be directly applied to pre-game prediction: RQ3 uses realized in-game play-type data, whereas pre-game decisions must rely solely on lagged historical information. Third, the sample spans only a single season and should not be generalized to cross-season patterns without further validation. Fourth, subsample sizes constrain estimation precision for granular parameters: in the half-season and style-stratified checks, aside from Cut and PnR Ball Handler, the remaining play-type main effects and play-type × zone cells exhibited wide uncertainty intervals and instability, warranting further verification in multi-season datasets.
+
+\hypertarget{ux9644ux5f55-a-ux8865ux5145ux8868ux683c-appendix-a-supplementary-tables}{%
+\subsection{附录 A 补充表格 Appendix A Supplementary Tables}\label{ux9644ux5f55-a-ux8865ux5145ux8868ux683c-appendix-a-supplementary-tables}}
+
+本附录收 8 张表，均为正文结论的支撑材料。表 A1--A2 属 RQ1，表 A3--A5 属 RQ2，表 A6--A8 属 RQ3；数值均可由对应 RQ 文件夹下的存档逗号分隔值（CSV）文件复算。
+
+This appendix contains eight supplementary tables supporting the main text: Tables A1--A2 correspond to RQ1, Tables A3--A5 to RQ2, and Tables A6--A8 to RQ3. All values are reproducible from the archived comma-separated values (CSV) files in the corresponding RQ directories.
+
+\hypertarget{a.1-rq1ux914dux5bf9ux5bf9ux9635ux4e0eux53cdux5411ux56e0ux679c-pairwise-matchups-and-reverse-causality}{%
+\subsubsection{A.1 RQ1：配对对阵与反向因果 Pairwise Matchups and Reverse Causality}\label{a.1-rq1ux914dux5bf9ux5bf9ux9635ux4e0eux53cdux5411ux56e0ux679c-pairwise-matchups-and-reverse-causality}}
+
+\textbf{表 A1 三类画像的两两对阵（仅取同一场次两侧画像不同的比赛）}
+
+\textbf{Table A1 Pairwise matchups among the three profiles (games where the two teams belonged to different clusters)}
+
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule
+\textbf{Matchup (A : B)} & \textbf{Games} & \textbf{A wins} & \textbf{B wins} & \textbf{A win\%} & \textbf{Exact \emph{p}} & \textbf{Holm-adj. \emph{p}} \\
+\midrule
+\endhead
+Balanced : No-Handoff & 63 & 21 & 42 & 0.333 & 0.011 & 0.033 \\
+Balanced : No-Post-Up & 63 & 34 & 29 & 0.540 & 0.615 & 1.000 \\
+No-Handoff : No-Post-Up & 5 & 3 & 2 & 0.600 & 1.000 & 1.000 \\
+\bottomrule
+\end{longtable}
+
+注：整体检验（Bowker）\emph{χ}\textsuperscript{2} = 7.597，\emph{p} = 0.055；同画像 270 场、异画像 131 场。三组对照中仅``均衡簇 : 无手递手簇''显著，其优势受大分差场次驱动（见表 A2）。来源：09\_paired\_tests.csv、09\_paired\_summary.csv。
+
+Note: Overall Bowker test of symmetry: \emph{χ}\textsuperscript{2} = 7.597, \emph{p} = 0.055; 270 same-cluster and 131 cross-cluster games. Of the three pairwise contrasts, only Balanced vs. No-Handoff reached statistical significance, and this difference is driven by large-margin games (see Table A2). Source: 09\_paired\_tests.csv, 09\_paired\_summary.csv.
+
+\textbf{表 A2 按分差大小分桶的手递手占比差（胜方 − 负方）}
+
+\textbf{Table A2 Handoff share difference by margin bin (winner − loser)}
+
+\begin{longtable}[]{@{}llllllll@{}}
+\toprule
+\textbf{Margin bin (points)} & \textbf{Games} & \textbf{Winner (\%)} & \textbf{Loser (\%)} & \textbf{Diff (pp)} & \textbf{Diff SD (pp)} & \textbf{t} & \textbf{p} \\
+\midrule
+\endhead
+1--5 (close) & 93 & 2.93 & 3.28 & −0.35 & 2.82 & −1.21 & 0.226 \\
+6--10 & 108 & 2.88 & 3.18 & −0.30 & 2.84 & −1.09 & 0.277 \\
+11--20 & 114 & 2.84 & 3.25 & −0.41 & 3.02 & −1.43 & 0.151 \\
+21+ (blowout) & 86 & 2.36 & 3.68 & −1.32 & 3.29 & −3.73 & \textless0.001 \\
+\bottomrule
+\end{longtable}
+
+注：若"少打手递手更容易赢"成立，该差应在接近场同样成立；实际仅 21 分以上显著，与"落后方/垃圾时间更多打手递手"的替代解释一致。分差绝对值与该差的相关为 −0.164。p 值由 t 统计量经双侧正态近似求得。来源：`10\_reverse\_causality.csv`。
+
+Note: If reducing Handoff usage causally improved winning probability, the differential should also appear in close games; in fact, only the 21+ bin is statistically significant, consistent with the alternative explanation that trailing teams use Handoffs more frequently during garbage time. The correlation between \textbar margin\textbar{} and this differential is −0.164. \emph{p}-values are obtained from two-sided normal approximations to the \emph{t}-statistics. Source: 10\_reverse\_causality.csv.
+
+\hypertarget{a.2-rq2ux5b89ux6170ux5242ux8bbeux8ba1ux654fux611fux6027ux4e0eux5b66ux4e60ux5668-placebos-design-sensitivity-and-learners}{%
+\subsubsection{A.2 RQ2：安慰剂、设计敏感性与学习器 Placebos, Design Sensitivity, and Learners}\label{a.2-rq2ux5b89ux6170ux5242ux8bbeux8ba1ux654fux611fux6027ux4e0eux5b66ux4e60ux5668-placebos-design-sensitivity-and-learners}}
+
+\textbf{表 A3 安慰剂对照与扣除同维度噪声后的净信息}
+
+\textbf{Table A3 Placebo controls and net information after removing same-dimension noise}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule
+\textbf{Feature set} & \textbf{Type} & \textbf{Fold-mean AUC} & \textbf{vs S} & \textbf{Repeat SD} & \textbf{Net info} \\
+\midrule
+\endhead
+Gaussian noise × 10 & Placebo & 0.772 & −0.035 & 0.015 & --- \\
+Gaussian noise × 30 & Placebo & 0.735 & −0.073 & 0.014 & --- \\
+Shuffled real lag × 10 & Placebo & 0.782 & −0.026 & 0.013 & --- \\
+Shuffled real lag × 30 & Placebo & 0.739 & −0.069 & 0.015 & --- \\
+Real S+A\_lag (11) & Real features & 0.770 & −0.037 & --- & −0.012 \\
+Real S+B\_lag (31) & Real features & 0.777 & −0.030 & --- & +0.038 \\
+\bottomrule
+\end{longtable}
+
+注：每种安慰剂重复 10 次。真实战术块的净信息为 −0.012（A\_lag）与 +0.038（B\_lag），前者低于噪声基线、后者略高于噪声，两者均远小于 +0.05 判据。来源：`18\_dilution\_diagnostic.csv`。
+
+Note: Each placebo specification was repeated 10 times. Net predictive information of the actual play-type feature blocks is −0.012 (\emph{A}\textsubscript{lag}) and +0.038 (\emph{B}\textsubscript{lag}): the former falls below the noise baseline, the latter lies slightly above it, and both remain well below the +0.05 criterion. Source: 18\_dilution\_diagnostic.csv.
+
+\textbf{表 A4 14 种设计变体下的 ΔAUC（含主分析基线）}
+
+\textbf{Table A4 ΔAUC across 14 design variants (main analysis included)}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule
+\textbf{Group} & \textbf{Variant} & \textbf{Δ(S+A\_lag − S)} & \textbf{Δ(S+B\_lag − S)} \\
+\midrule
+\endhead
+Main & 40\% / 5 folds / date blocks / inner tuning & −0.026 & −0.028 \\
+Feature construction & k=1 & −0.016 & −0.031 \\
+Feature construction & k=3 & −0.026 & −0.031 \\
+Feature construction & k=5 & −0.026 & −0.028 \\
+Feature construction & k=10 & −0.034 & −0.028 \\
+Feature construction & Last 10 games & −0.044 & −0.067 \\
+Feature construction & Last 20 games & −0.044 & −0.052 \\
+Time design & burn-in 30\% / 4 folds & −0.010 & −0.020 \\
+Time design & burn-in 30\% / 5 folds & −0.022 & −0.023 \\
+Time design & burn-in 40\% / 5 folds & −0.026 & −0.028 \\
+Time design & burn-in 50\% / 5 folds & −0.023 & −0.047 \\
+Time design & burn-in 40\% / 6 folds & −0.022 & −0.035 \\
+Fold boundary & By row index (same-day may cross) & −0.028 & −0.030 \\
+Regularization & Fixed C=0.002 & −0.036 & −0.030 \\
+Regularization & Fixed C=0.02 & −0.027 & −0.026 \\
+\bottomrule
+\end{longtable}
+
+注：14 个变体的两项增量全部为负，没有一种达到 +0.05 以上；最接近 0 的是 burn-in 30\% / 4 折（−0.010 / −0.020）。特征构造改用近 10 场会明显变差，结论对历史窗口的方向一致。来源：`10b\_sensitivity\_delta.csv`。
+
+Note: Both ΔAUC estimates are negative across all 14 variants, and none reaches +0.05; the closest to zero is burn-in 30\% / 4 folds (−0.010 / −0.020). Restricting feature construction to the last 10 games markedly degraded predictive performance, and the substantive conclusion remains unchanged across history windows. Source: 10b\_sensitivity\_delta.csv.
+
+\textbf{表 A5 18 组"特征集 × 学习器"的时间折 AUC}
+
+\textbf{Table A5 Time-fold AUC for 18 feature-set × learner combinations}
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+\textbf{Feature set} & \textbf{Learner} & \textbf{Dimensions} & \textbf{Fold mean (SD)} & \textbf{Pooled OOF} \\
+\midrule
+\endhead
+S & L2 & 1 & 0.807 (0.090) & 0.780 \\
+S & XGBoost & 1 & 0.794 (0.095) & 0.781 \\
+S & RF & 1 & 0.790 (0.088) & 0.778 \\
+A\_lag & L2 & 10 & 0.727 (0.058) & 0.714 \\
+A\_lag & XGBoost & 10 & 0.752 (0.090) & 0.759 \\
+A\_lag & RF & 10 & 0.747 (0.072) & 0.749 \\
+B\_lag & L2 & 30 & 0.775 (0.078) & 0.774 \\
+B\_lag & XGBoost & 30 & 0.792 (0.045) & 0.791 \\
+B\_lag & RF & 30 & 0.772 (0.066) & 0.781 \\
+S+A\_lag & L2 & 11 & 0.782 (0.086) & 0.770 \\
+S+A\_lag & XGBoost & 11 & 0.771 (0.126) & 0.767 \\
+S+A\_lag & RF & 11 & 0.785 (0.098) & 0.778 \\
+S+B\_lag & L2 & 31 & 0.780 (0.095) & 0.754 \\
+S+B\_lag & XGBoost & 31 & 0.792 (0.060) & 0.784 \\
+S+B\_lag & RF & 31 & 0.787 (0.074) & 0.785 \\
+S+A+B\_lag & L2 & 41 & 0.785 (0.087) & 0.776 \\
+S+A+B\_lag & XGBoost & 41 & 0.785 (0.080) & 0.761 \\
+S+A+B\_lag & RF & 41 & 0.793 (0.089) & 0.790 \\
+\bottomrule
+\end{longtable}
+
+注：L2 在 S 上的 0.807 为全部 18 格中最高；XGBoost / RF 在 S+B\_lag 上为 0.792 / 0.787，均未超过 S。逐折胜负计数见 `05\_learner\_time\_fold\_wins.csv`。来源：`03\_prospective\_auc.csv`。
+
+Note: L2-regularized logistic regression on \emph{S} achieved 0.807, the highest mean fold AUC across all 18 specifications; XGBoost and RF on \emph{S} + \emph{B}\textsubscript{lag} attained 0.792 and 0.787, respectively, neither outperforming \emph{S} alone. Per-fold win counts are archived in 05\_learner\_time\_fold\_wins.csv. Source: 03\_prospective\_auc.csv.
+
+\hypertarget{a.3-rq3ux6a21ux578bux9636ux68afux62dfux5408ux53e3ux5f84ux4e0eux654fux611fux6027-model-ladder-fit-specifications-and-sensitivity}{%
+\subsubsection{A.3 RQ3：模型阶梯、拟合口径与敏感性 Model Ladder, Fit Specifications, and Sensitivity}\label{a.3-rq3ux6a21ux578bux9636ux68afux62dfux5408ux53e3ux5f84ux4e0eux654fux611fux6027-model-ladder-fit-specifications-and-sensitivity}}
+
+\textbf{表 A6 模型阶梯（OLS 口径，逐折 CV）}
+
+\textbf{Table A6 Model ladder (OLS specification, fold-wise CV)}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule
+\textbf{Model} & \textbf{In-sample R²} & \textbf{CV R²} & \textbf{CV AUC} & \textbf{CV log-loss} & \textbf{ΔCV R²} \\
+\midrule
+\endhead
+m0 Both-side fixed effects (FE) + home/away & 0.547 & 0.474 & 0.821 & 0.512 & --- \\
+m1 + pre-game strength & 0.548 & 0.470 & 0.824 & 0.504 & −0.004 \\
+m2 + own shares & 0.575 & 0.488 & 0.843 & 0.487 & +0.018 \\
+m3 + opponent shares & 0.575 & 0.488 & 0.843 & 0.487 & +0.000 \\
+m4 + both sides & 0.598 & 0.501 & 0.856 & 0.478 & +0.013 \\
+m5r + interactions (Ridge) & 0.606 & 0.520 & --- & --- & +0.019 \\
+\bottomrule
+\end{longtable}
+
+注：m4 相对 m0 提升 CV R² 0.027，"自己占比"贡献 +0.018、"对手占比"几乎为 0。ΔCV R² 为相对上一行的增量。m5r 用 Ridge 处理 29 个交互项，样本内 R² 0.606、CV 0.520，OOF 增量 +0.019，为 RQ3 唯一有折外支持的交互证据。来源：`02\_model\_ladder.csv`。
+
+Note: m4 improves CV \emph{R}\textsuperscript{2} by 0.027 relative to m0, with own shares contributing +0.018 and opponent shares contributing essentially zero. ΔCV \emph{R}\textsuperscript{2} denotes the increment over the preceding row. m5r regularizes 29 interaction terms via Ridge regression (in-sample \emph{R}\textsuperscript{2} = 0.606, CV \emph{R}\textsuperscript{2} = 0.520, OOF gain = +0.019), representing the only interaction evidence in RQ3 with out-of-fold support. Source: 02\_model\_ladder.csv.
+
+\textbf{表 A7 拟合优度与 WAIC 的口径对照}
+
+\textbf{Table A7 Goodness-of-fit and WAIC across specifications}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule
+\textbf{Model} & \textbf{Specification} & \textbf{R² {[}95\% CrI{]}} & \textbf{Residual SD} & \textbf{WAIC} & \textbf{ΔWAIC} \\
+\midrule
+\endhead
+A (9 classes) & Archive 22 & 0.585 {[}0.557, 0.611{]} & 11.14 & 6158.7 & 0 \\
+A (9 classes) & notebook & 0.587 {[}0.545, 0.626{]} & 11.14 & 6158.7 & 0 \\
+A+mix & Archive 35 & --- & --- & 6123.8 & −34.9 \\
+A+mix & Archive 28 (old prior) & --- & --- & 6120.3 & −38.5 \\
+A+mix & notebook & 0.612 {[}0.570, 0.648{]} & 10.81 & 6123.8 & −34.9 \\
+\bottomrule
+\end{longtable}
+
+注：正文 3.3.4 采用最后一行。存档 28 的 −38.5 与存档 35 的 −34.9 对应旧/新先验规格，差异来自"战术×位置"块的先验设定与随机种子，方向一致。来源：`22\_bayes\_fit.csv`、`28\_bayes\_waic.csv`、`35\_bayes\_mix\_waic.csv`。
+
+Note: Section 3.3.4 reports the final row. The ΔWAIC values of −38.5 (Archive 28) and −34.9 (Archive 35) correspond to the earlier and updated prior specifications, respectively; the difference stems from the prior on the play-type × zone block and the random seed, while preserving the same direction of improvement. Source: 22\_bayes\_fit.csv, 28\_bayes\_waic.csv, 35\_bayes\_mix\_waic.csv
+
+\textbf{表 A8 球队效应规格与 δ 先验的敏感性（空切、挡拆持球人；均为仅占比模型）}
+
+\textbf{Table A8 Sensitivity to team-effect specification and δ prior (cut and PnR handler; share-only models)}
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule
+\textbf{Test} & \textbf{Setting} & \textbf{Cut (points/SD)} & \textbf{PnR handler (points/SD)} & \textbf{R²} \\
+\midrule
+\endhead
+Team-effect specification & A Random (current) & +1.90 {[}1.34, 2.47{]} & −1.11 {[}−1.86, −0.36{]} & 0.585 \\
+Team-effect specification & B Fixed (±1 dummies) & +1.83 {[}1.23, 2.43{]} & −1.04 {[}−1.83, −0.28{]} & 0.592 \\
+Team-effect specification & C Random, orthogonalised & +1.89 {[}1.30, 2.49{]} & −1.09 {[}−1.85, −0.32{]} & 0.584 \\
+Team-effect specification & D Random, wide prior & +1.94 {[}1.36, 2.53{]} & −1.02 {[}−1.82, −0.23{]} & 0.586 \\
+δ prior SD & 1.0 & +1.72 & −1.30 & 0.580 \\
+δ prior SD & 2.5 & +1.90 & −1.11 & 0.585 \\
+δ prior SD & 5.0 & +1.94 & −1.03 & 0.586 \\
+\bottomrule
+\end{longtable}
+
+注：两项的符号与显著性在 7 种设定下均不变。本表为仅占比模型（A only）系数，空切基准约 +1.90，比表 3 完整模型（+1.77）高约 0.1 分，差异来自模型规格与随机种子。来源：`26\_spec\_comparison.csv`、`24\_bayes\_prior\_sensitivity.csv`。
+
+Note: The signs and 95\% CrI exclusions of zero for both terms remain unchanged across all seven specifications. This table reports share-only (Model A) coefficients: the Cut baseline is approximately +1.90, roughly 0.1 points higher than in the full model in Table 3 (+1.77), a difference attributable to model specification and random seed. Source: 26\_spec\_comparison.csv, 24\_bayes\_prior\_sensitivity.csv.
+
+\end{document}

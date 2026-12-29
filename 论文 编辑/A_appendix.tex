@@ -1,0 +1,155 @@
+% !TeX program = XeLaTeX
+% !TeX encoding = UTF-8
+% Overleaf 用法：新建项目并上传本文件，Compiler 选择 XeLaTeX 即可直接编译。
+% 仅依赖 TeX Live 自带的 ctex、Fandol 中文字体与 TeX Gyre Termes，无需外部图片或字体。
+\documentclass[UTF8, 11pt, a4paper, fontset=fandol]{ctexart}
+
+% ---------- 页面与版心 ----------
+\usepackage[a4paper, left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% ---------- 字体：中文宋体/黑体（Fandol），西文 Times 风格 ----------
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+
+% ---------- 数学与链接 ----------
+\usepackage{amsmath, amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={附录 A 方法技术细节与补充规范},
+  pdfsubject={Appendix A: Technical Specifications and Methodological Details},
+  pdfcreator={XeLaTeX}
+}
+
+% ---------- 页面：仅居中页码，无页眉 ----------
+\pagestyle{plain}
+
+% ---------- 行距与段落 ----------
+\linespread{1.4}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+
+% ---------- 标题：自动编号为“附录 A”“附录 A.1”…… ----------
+\ctexset{
+  section/format = {\raggedright\sffamily\bfseries\zihao{3}},
+  section/beforeskip = 0pt,
+  section/afterskip = 6pt,
+  subsection/format = {\raggedright\sffamily\bfseries\zihao{4}},
+  subsection/beforeskip = 20pt,
+  subsection/afterskip = 4pt,
+  appendix/number = {附录~A},
+}
+
+\begin{document}
+
+\appendix
+\renewcommand{\thesection}{附录~A}
+\renewcommand{\thesubsection}{附录~A.\arabic{subsection}}
+
+% ======================================================================
+\section{方法技术细节与补充规范}
+\textbf{\large Appendix A: Technical Specifications and Methodological Details}
+\vspace{10pt}
+
+\subsection{数据清洗}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.1 Data Cleaning}
+\vspace{6pt}
+
+原始数据中，10 类战术占比的行合计均值为 92.4\%，其余约 7.6\% 为未归类回合（Other）。为消除未分类回合带来的尺度差异并统一成分数据口径，建模前将 10 类占比统一按行归一至 100\%。此外，共有 323 个「场次 $\times$ 主客侧 $\times$ 战术」单元缺少终结区域分布（约占总战术使用量的 1.2\%），主分析中均按 0 值保留，不作插补。
+
+In the raw data, the ten play-type shares summed to 92.4\% on average, with the remaining $\sim$7.6\% representing unclassified possessions (Other). To remove scale differences from unclassified possessions and unify the compositional basis, we row-normalized the ten shares to 100\% before modeling. A total of 323 game $\times$ side $\times$ play-type cells lacked finishing-zone breakdowns ($\approx$1.2\% of total play-type usage) and were retained as zero in the primary analysis without imputation.
+
+\subsection{赛前实力基线与滞后战术特征公式}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.2 Pre-Game Strength Baseline and Lagged Feature Formulas}
+\vspace{6pt}
+
+赛前实力基线 $S$ 定义为收缩胜率差：
+\begin{equation*}
+\hat{p}_{t,<g} = \frac{W_{t,<g} + 1}{N_{t,<g} + 2}, \qquad S_g = \hat{p}_{\mathrm{home},<g} - \hat{p}_{\mathrm{away},<g}
+\end{equation*}
+其中 $W_{t,<g}$、$N_{t,<g}$ 仅统计日期严格早于本场 $g$ 的比赛，等价于 $\mathrm{Beta}(1, 1)$ 先验下的后验均值，使赛季初估计向 $0.5$ 收缩。RQ2 的滞后战术特征仅使用球队自身的赛前历史：
+\begin{equation*}
+\tilde{x}_{t,g}^{(c)} = \frac{\sum_{h:\, d_h < d_g} x_{t,h}^{(c)} + \kappa\,\mu_{c,<g}}{N_{t,g} + \kappa}, \qquad \kappa = 5
+\end{equation*}
+其中，$x(t,h,c)$ 表示球队 $t$ 在比赛 $h$ 中第 $c$ 类战术的占比；求和只包括该队日期严格早于本场的比赛，即 $d(h) < d(g)$；$N(t,g)$ 是这些比赛的场数；$\mu(c,<g)$ 是仅用日期早于本场 $g$ 的比赛、跨全部球队估计的第 $c$ 类战术联盟均值。$\kappa=5$ 相当于赋予联盟均值 5 场“虚拟比赛”的权重：球队此前的比赛越少，估计越向联盟均值收缩；随着 $N(t,g)$ 增大，估计逐渐接近该队自己的历史均值。所得 $\tilde{x}(t,g,c)$ 只使用赛前信息；随后取主、客两队的估计值之差 $\tilde{x}(\mathrm{home},g,c)-\tilde{x}(\mathrm{away},g,c)$ 作为模型输入。
+
+The pre-game strength baseline $S$ was defined as a shrinkage-adjusted win-rate differential:
+\begin{equation*}
+\hat{p}_{t,<g} = \frac{W_{t,<g} + 1}{N_{t,<g} + 2}, \qquad S_g = \hat{p}_{\mathrm{home},<g} - \hat{p}_{\mathrm{away},<g}
+\end{equation*}
+where $W_{t,<g}$ and $N_{t,<g}$ count only games dated strictly prior to game $g$, corresponding to the posterior mean under a $\mathrm{Beta}(1, 1)$ prior that shrinks early-season estimates toward $0.5$. Lagged play-type features for RQ2 relied strictly on each team's own pre-game history:
+\begin{equation*}
+\tilde{x}_{t,g}^{(c)} = \frac{\sum_{h:\, d_h < d_g} x_{t,h}^{(c)} + \kappa\,\mu_{c,<g}}{N_{t,g} + \kappa}, \qquad \kappa = 5
+\end{equation*}
+Here, $x(t,h,c)$ is team $t$'s share of play type $c$ in game $h$; the sum runs only over team $t$'s games dated strictly before game $g$, i.e. $d(h) < d(g)$; $N(t,g)$ is the number of such games; and $\mu(c,<g)$ is the league mean of play type $c$ estimated using only games played before game $g$. Setting $\kappa=5$ gives the league mean a weight equivalent to five pseudo-games: the fewer games a team has played, the more its estimate is shrunk toward the league mean, and as $N(t,g)$ grows the estimate approaches the team's own historical mean. The resulting $\tilde{x}(t,g,c)$ uses pre-game information only; the model input is then the home-minus-away difference, $\tilde{x}(\mathrm{home},g,c)-\tilde{x}(\mathrm{away},g,c)$.
+
+\subsection{RQ1 聚类算法、稳定性与统计检验细节}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.3 RQ1 Clustering, Stability, and Testing Details}
+\vspace{6pt}
+
+在 RQ1 聚类预处理中，归一后的 10 类战术占比先将零值替换为 0.0005 并重新闭合至 100\%，随后执行中心对数比（CLR）变换以解除定和约束。聚类阶段在 $k = 2\text{--}6$ 范围内比较 Ward.D2、围绕中心点划分（PAM，k-medoids）与 K-means 三种算法的聚类解，并限定最小簇样本量不低于 50 条球队---场次。簇质量以轮廓系数、Calinski--Harabasz 指数、Davies--Bouldin 指数与簇内平方和衡量；稳定性通过按比赛分组的 10 折 $\times$ 10 次重复抽样评估，以中位调整兰德指数（ARI）与中位调整互信息（AMI）度量，最终综合稳定性、分离度与最小簇规模选定聚类解。
+
+确定风格标签后，聚类标签的胜负区分能力以受试者工作特征曲线下面积（AUC）与精确率---召回率曲线下面积（AUPRC）评估；异簇对阵的整体对称性采用 Bowker 检验，两两对阵采用精确二项检验（Holm 校正），并按分差分桶复核「反向因果」替代解释。
+
+For RQ1 preprocessing, the row-normalized ten play-type shares underwent zero replacement (zeros replaced by 0.0005 and re-normalized) followed by a centered log-ratio (CLR) transformation to address compositional constraints. Clustering compared Ward.D2, partitioning around medoids (PAM; k-medoids), and K-means across $k = 2\text{--}6$, subject to a minimum cluster size of 50 team-games. Cluster quality was evaluated using the silhouette coefficient, Calinski--Harabasz index, Davies--Bouldin index, and within-cluster sum of squares. Stability was assessed via game-grouped 10-fold $\times$ 10-repeat resampling using median adjusted Rand index (ARI) and median adjusted mutual information (AMI), with the final solution selected jointly on stability, separation, and minimum cluster size.
+
+Outcome discrimination of the resulting style labels was evaluated using the area under the receiver operating characteristic curve (AUC) and area under the precision--recall curve (AUPRC). Cross-cluster matchups were evaluated using Bowker's test of symmetry and pairwise exact binomial tests (Holm-adjusted), followed by margin-stratified checks for reverse causality.
+
+\subsection{RQ2 交叉验证、特征集与诊断细节}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.4 RQ2 Cross-Validation, Feature Sets, and Diagnostics}
+\vspace{6pt}
+
+RQ2 的扩张窗口滚动起点交叉验证将前 40\% 赛程（161 场）设为 burn-in 训练窗且不参与评分，其后 240 场按完整比赛日期边界切分为 5 个连续时间测试折；主模型 L2 正则化逻辑回归的正则化强度在内层时间折上调参，以杜绝未来信息泄露。研究共比较 6 个特征集：仅赛前实力 $S$（1 项）、滞后战术占比 $A_{\mathrm{lag}}$（10 项）、滞后「战术 $\times$ 位置」绝对占比 $B_{\mathrm{lag}}$（30 项），以及三者与实力基线的组合 $S + A_{\mathrm{lag}}$（11 项）、$S + B_{\mathrm{lag}}$（31 项）与 $S + A_{\mathrm{lag}} + B_{\mathrm{lag}}$（41 项）。
+
+主评价指标为同一测试窗与同一学习器下的五折均值 AUC 及其配对差 $\Delta\mathrm{AUC}$，并以合并折外（pooled OOF）AUC 作为补充口径；95\% 置信区间由每个时间折内有放回重抽样、共 2,000 次配对 bootstrap 估计（反映比赛抽样不确定性而非重训练方差）。极端梯度提升（XGBoost）与随机森林（RF）作为模型族稳健性对照；共线性与噪声稀释通过将 $S$ 对 30 项 $B_{\mathrm{lag}}$ 回归（报告 $R^2$ 与方差膨胀因子 VIF）、安慰剂对照（同维度高斯噪声及打乱真实滞后特征，各重复 10 次）以及 14 种设计变体（涵盖收缩强度、历史窗口、时间折设计与固定正则）进行系统诊断。
+
+In RQ2, expanding-window rolling-origin cross-validation designated the initial 40\% of the schedule (161 games) as the burn-in training window excluded from scoring, while partitioning the remaining 240 games along full-date boundaries into five sequential test folds; regularization for the primary L2-regularized logistic regression was tuned on inner time-based folds to prevent temporal leakage. Six feature sets were compared: pre-game strength alone ($S$, 1 feature), lagged play-type shares ($A_{\mathrm{lag}}$, 10 features), lagged play-type $\times$ finishing-zone absolute shares ($B_{\mathrm{lag}}$, 30 features), and their augmentations of $S$ ($S + A_{\mathrm{lag}}$, 11; $S + B_{\mathrm{lag}}$, 31; and $S + A_{\mathrm{lag}} + B_{\mathrm{lag}}$, 41 features).
+
+Primary metrics were the five-fold mean AUC and paired difference ($\Delta\mathrm{AUC}$) under identical test windows and learners, supplemented by pooled out-of-fold (OOF) AUC. Ninety-five percent confidence intervals were estimated from 2,000 paired bootstrap resamples within each fold (reflecting game-sampling uncertainty rather than retraining variance). Extreme gradient boosting (XGBoost) and random forest (RF) served as model-family checks. Collinearity and noise dilution were diagnosed by regressing $S$ on the 30 $B_{\mathrm{lag}}$ features (reporting $R^2$ and variance inflation factor, VIF), placebo controls (same-dimension Gaussian noise and shuffled real lag features, repeated 10 times each), and 14 design variants spanning shrinkage strength, history windows, fold definitions, and fixed regularization.
+
+\subsection{RQ3 贝叶斯分层模型、先验与验证细节}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.5 RQ3 Bayesian Hierarchical Model, Priors, and Validation}
+\vspace{6pt}
+
+RQ3 主模型为带 Mundlak 分解的贝叶斯分层线性回归，同时纳入队内标准化离差 $\tilde{d}$（识别队内效应 $\delta$）与队间均值 $\bar{d}$（控制队间差异 $\eta$）：
+\begin{equation*}
+\mathrm{margin}_i = \alpha + \beta\,\mathrm{home}_i + \gamma\,S_i + \sum_{j \neq \mathrm{ref}} \delta_j\,\tilde{d}_{ij} + \sum_{j \neq \mathrm{ref}} \eta_j\,\bar{d}_{ij} + w_{\mathrm{team}(i)} - w_{\mathrm{opp}(i)} + \varepsilon_i
+\end{equation*}
+其中球队效应以单一随机效应按本队 $+1$、对手 $-1$ 进入（镜像结构下等价于 $\mathrm{(1|team)} + \mathrm{(1|opp)}$ 的可识别部分），$w_t \sim \mathcal{N}(0, \sigma_w^2)$，$\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$。先验设定为 $\alpha \sim \mathcal{N}(0, 20^2)$、$\beta \sim \mathcal{N}(0, 10^2)$、$\gamma \sim \mathcal{N}(0, 5^2)$、$\delta, \eta \sim \mathcal{N}(0, 2.5^2)$，方差成分取逆伽马先验 $\mathrm{IG}(0.01, 0.01)$。模型采用共轭 Gibbs 采样运行 4 链 $\times$ 4,000 次迭代（前 1,000 次为 burn-in、隔 2 取 1，共保留 6,000 个后验样本），以 $\hat{R} < 1.01$ 判定收敛，并报告后验均值、95\% 可信区间（CrI）及方向后验概率 $P(\text{方向})$（即 $P(\delta^* > 0)$ 与 $P(\delta^* < 0)$ 中较大者）。
+
+由于 10 类占比之和恒为 100\%，估计时舍去二次进攻作为参照类，并以不依赖参照选择的 1/9 成分对比作为主效应口径：
+\begin{equation*}
+\delta_j^* = \delta_j - \frac{1}{9}\sum_{k \neq j} \delta_k
+\end{equation*}
+终结区域层采用战术内配比 $\mathrm{mix}_{jz} = u_{jz} / \mathrm{share}_j$（每类战术取篮下与中距离 2 个自由项、共 20 项，三分区域为参照并由 $\zeta_{\text{三分}} = -(\zeta_{\text{篮下}} + \zeta_{\text{中距}})$ 导出），从而与总体占比解耦；区域系数 $\zeta$ 按相对该战术三区平均的偏离解读，位置块共享可估计的层级收缩尺度 $\tau$。仅占比模型与完整模型（占比 + 位置）以 WAIC 作为模型比较的主要依据，辅以后验 $R^2$、残差 SD 及频率学派 OLS 嵌套模型比较。样本外表现通过三类共 8 组切分评估（前半季 $\rightarrow$ 后半季、5 次随机留 5 队法、逐月滚动外推），报告样本外 $R^2$、RMSE 与 95\% 预测区间覆盖率。稳健性与稳定性检验包括前后半季分别重估系数、4 种球队效应规格及 3 种 $\delta$ 先验标准差（1.0、2.5、5.0）。
+
+The primary RQ3 model was a Bayesian hierarchical linear regression (Mundlak decomposition) incorporating both within-team standardized deviations $\tilde{d}$ (identifying $\delta$) and between-team means $\bar{d}$:
+\begin{equation*}
+\mathrm{margin}_i = \alpha + \beta\,\mathrm{home}_i + \gamma\,S_i + \sum_{j \neq \mathrm{ref}} \delta_j\,\tilde{d}_{ij} + \sum_{j \neq \mathrm{ref}} \eta_j\,\bar{d}_{ij} + w_{\mathrm{team}(i)} - w_{\mathrm{opp}(i)} + \varepsilon_i
+\end{equation*}
+where a single team random effect entered as $+1$ on the focal team's side and $-1$ on the opponent's side (equivalent to the identified component of $\mathrm{(1|team)} + \mathrm{(1|opp)}$ under mirrored observations), with $w_t \sim \mathcal{N}(0, \sigma_w^2)$ and $\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$. Priors were set to $\alpha \sim \mathcal{N}(0, 20^2)$, $\beta \sim \mathcal{N}(0, 10^2)$, $\gamma \sim \mathcal{N}(0, 5^2)$, $\delta, \eta \sim \mathcal{N}(0, 2.5^2)$, and inverse-gamma $\mathrm{IG}(0.01, 0.01)$ variance priors. We ran conjugate Gibbs sampling with 4 chains $\times$ 4,000 iterations (1,000 burn-in, thinning by 2, yielding 6,000 posterior draws), assessed convergence via $\hat{R} < 1.01$, and reported posterior means, 95\% credible intervals (CrIs), and directional posterior probabilities $P(\mathrm{direction})$ (the larger of $P(\delta^* > 0)$ and $P(\delta^* < 0)$).
+
+Because the ten shares sum to 100\%, Putbacks was omitted as the reference category during estimation, and we reported the reference-invariant 1/9 compositional contrast:
+\begin{equation*}
+\delta_j^* = \delta_j - \frac{1}{9}\sum_{k \neq j} \delta_k
+\end{equation*}
+The finishing-zone layer used within-play-type proportions $\mathrm{mix}_{jz} = u_{jz} / \mathrm{share}_j$ (two free terms per play type for rim and mid-range, 20 in total, with three-point as the reference zone derived as $\zeta_{\mathrm{3PT}} = -(\zeta_{\mathrm{rim}} + \zeta_{\mathrm{mid}})$), decoupling zone composition from play-type volume; zone coefficients $\zeta$ were interpreted relative to each play type's three-zone mean, with the zone block sharing an estimable hierarchical shrinkage scale $\tau$. Model comparison between the share-only and full models relied primarily on the widely applicable information criterion (WAIC), supplemented by posterior $R^2$, residual SD, and a frequentist OLS nested-model comparison. Out-of-sample performance was assessed across eight splits---a first-half-to-second-half split, five leave-5-teams-out splits, and rolling monthly splits---reporting out-of-sample $R^2$, RMSE, and 95\% prediction-interval coverage. Robustness and stability checks included separate first-half and second-half re-estimation, four team-effect specifications, and three prior SDs for $\delta$ (1.0, 2.5, and 5.0).
+
+\subsection{分风格分层定义与战术面板权重}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.6 Style-Stratified Definitions and Dashboard Weights}
+\vspace{6pt}
+
+分风格分层先计算 20 支球队各赛季平均的 10 类战术占比，合成为三个主导战术族---挡拆驱动（PnR-driven：挡拆持球人 + 挡拆顺下）、无球联动（Off-ball：定点接球 + 无球掩护 + 手递手 + 低位背打 + 空切）、转换单打（Transition-iso：转换进攻 + 面框单打）---并在 20 支球队内标准化为 $z$ 分数后，取最高族作为该队主导风格（三组分别为 7 / 7 / 6 队）。各风格组内沿用主模型的变量框架，但采用未施加收缩先验的普通最小二乘（OLS）重估队内偏离效应 $\delta^*$ 并报告 95\% 置信区间（CI）。战术面板的卡片排序采用启发式权重（风格画像 45\%、队内关联 25\%、风格对位 15\%、分差情境 15\%），针对临场对阵与分差情境输出 4--5 张建议卡，每张卡均标注证据来源、样本量与「关联非因果」提示。
+
+For the style-stratified analysis, we computed each team's season-average shares across the ten play types, aggregated them into three offensive families---PnR-driven (PnR Ball Handler + PnR Roll Man), Off-ball (Spot-Up + Off-Screen + Handoff + Post-Up + Cut), and Transition-iso (Transition + Isolation)---standardized them to within-league $z$-scores across the 20 teams, and assigned each team its highest-scoring family as its dominant style (7 / 7 / 6 teams, respectively). Within each style group, we retained the primary variable framework but re-estimated the within-team contrast effects $\delta^*$ via unpenalized ordinary least squares (OLS) with 95\% confidence intervals (CIs). In the tactical decision-support dashboard, recommendation cards (4--5 per matchup and score-margin scenario) are ranked using heuristic weights (profile 45\%, within-team association 25\%, matchup 15\%, and situational context 15\%), with each card displaying its evidence source, sample size, and an ``association, not causation'' disclaimer.
+
+\subsection{软件栈与可复现性规范}
+\textbf{\fontsize{11.5pt}{15pt}\selectfont Appendix A.7 Software Stack and Reproducibility Protocol}
+\vspace{6pt}
+
+数据整理、无监督聚类、交叉验证、统计建模与可视化均在 Python 环境中完成（主要使用 pandas、NumPy、SciPy、statsmodels、scikit-learn、XGBoost 与 Matplotlib）。RQ3 的贝叶斯分层回归采用自编共轭 Gibbs 采样器实现（固定随机种子，对应 Mundlak / 相关随机效应设定）。全部代码、环境配置与存档结果按研究问题分目录保存，正文及附录各表数值均可由对应存档 CSV 文件直接复算。
+
+Data preparation, unsupervised clustering, cross-validation, statistical modeling, and visualization were implemented in Python (primarily using pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, and Matplotlib). The Bayesian hierarchical regression in RQ3 was implemented via a custom conjugate Gibbs sampler with fixed random seeds, corresponding to a Mundlak/correlated random-effects specification. All analysis scripts, environment specifications, and archived outputs are organized by research question, and all values reported in the main text and supplementary tables are directly reproducible from the corresponding archived CSV files.
+
+\end{document}
